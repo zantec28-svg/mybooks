@@ -13,5 +13,21 @@
     "lu": true,
     "notes": "",
     "ajoute": "2026-12-27T19:30:11.742Z"
+  },
+  {
+    "id": "26b49aca-b88e-4459-a086-8d9821cbf928",
+    "titre": "Harry Potter à l'école des sorciers",
+    "auteurs": "J. K. Rowling",
+    "annee": "1997",
+    "editeur": "Gallimard Jeunesse",
+    "isbn": "9782070643028",
+    "couverture": "https://covers.openlibrary.org/b/id/15254226-L.jpg",
+    "formats": [
+      "livre",
+      "ebook"
+    ],
+    "lu": true,
+    "notes": "",
+    "ajoute": "2026-12-27T19:35:40.649Z"
   }
 ]
