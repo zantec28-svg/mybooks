@@ -45,5 +45,21 @@
     "lu": true,
     "notes": "",
     "ajoute": "2026-12-27T19:37:21.663Z"
+  },
+  {
+    "id": "7869e1e4-855d-4433-b30e-448a9ff0ed4c",
+    "titre": "Harry Potter et le prisonnier d'Azkaban",
+    "auteurs": "J. K. Rowling",
+    "annee": "1999",
+    "editeur": "Gallimard",
+    "isbn": "9782070619191",
+    "couverture": "https://covers.openlibrary.org/b/id/15230315-L.jpg",
+    "formats": [
+      "livre",
+      "ebook"
+    ],
+    "lu": true,
+    "notes": "",
+    "ajoute": "2026-12-27T19:37:36.206Z"
   }
 ]
