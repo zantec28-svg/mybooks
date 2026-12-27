@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "id": "b4087001-4e9b-4de2-a43e-a4e2efcc5208",
+    "titre": "Mémoires vives",
+    "auteurs": "Edward Snowden",
+    "annee": "2019",
+    "editeur": "Points",
+    "isbn": "9782757886076",
+    "couverture": "https://covers.openlibrary.org/b/id/13772508-L.jpg",
+    "formats": [
+      "ebook"
+    ],
+    "lu": true,
+    "notes": "",
+    "ajoute": "2026-12-27T19:30:11.742Z"
+  }
+]
