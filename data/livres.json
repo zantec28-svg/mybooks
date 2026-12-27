@@ -13,21 +13,5 @@
     "lu": true,
     "notes": "",
     "ajoute": "2026-12-27T19:30:11.742Z"
-  },
-  {
-    "id": "aea77147-a68b-47f1-81d6-51dc079f5d94",
-    "titre": "Harry Potter et la coupe de feu",
-    "auteurs": "J. K. Rowling",
-    "annee": "2000",
-    "editeur": "Gallimard Jeunesse",
-    "isbn": "9782070543519",
-    "couverture": "https://covers.openlibrary.org/b/id/8258734-L.jpg",
-    "formats": [
-      "livre",
-      "ebook"
-    ],
-    "lu": true,
-    "notes": "",
-    "ajoute": "2026-12-27T19:37:49.394Z"
   }
 ]
