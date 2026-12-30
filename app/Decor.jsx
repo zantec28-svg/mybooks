@@ -69,20 +69,27 @@ export function Fenetre() {
   );
 }
 
+// Tapis, pied et plateau, communs aux deux tables rondes.
+const Gueridon = () => (
+  <>
+    <ellipse cx="160" cy="300" rx="156" ry="28" fill="#571c22" />
+    <ellipse cx="160" cy="300" rx="146" ry="24" fill="none" stroke="#c9a24e" strokeWidth="2" />
+    <ellipse cx="160" cy="300" rx="128" ry="19" fill="none" stroke="#8f3a35" strokeWidth="5" strokeDasharray="9 6" />
+    <ellipse cx="160" cy="300" rx="80" ry="11" fill="#22090c" opacity=".6" />
+    <path d="M146 204h28q-7 18 3 34 9 16-4 28 6 14 42 20 13 4 7 13-30 0-52-15h-20q-22 15-52 15-6-9 7-13 36-6 42-20-13-12-4-28 10-16 3-34z" fill="url(#bois)" />
+    <path d="M22 176v14q0 28 138 28t138-28v-14z" fill="url(#bois)" />
+    <path d="M22 184q4 25 138 25t138-25" fill="none" stroke="#c9a24e" strokeWidth="1.5" opacity=".7" />
+    <ellipse cx="160" cy="176" rx="138" ry="28" fill="url(#plateau)" />
+    <ellipse cx="160" cy="176" rx="120" ry="22" fill="none" stroke="#d09a5c" strokeWidth="1.5" opacity=".55" />
+  </>
+);
+
 // Table ronde et sa liseuse. L'écran (x 122-198, y 26-136) est recouvert en CSS par
 // les miniatures des derniers ebooks : garder les deux d'accord (.ecran dans livres.css).
 export function TableRonde() {
   return (
     <svg viewBox="0 0 320 330" aria-hidden="true">
-      <ellipse cx="160" cy="300" rx="156" ry="28" fill="#571c22" />
-      <ellipse cx="160" cy="300" rx="146" ry="24" fill="none" stroke="#c9a24e" strokeWidth="2" />
-      <ellipse cx="160" cy="300" rx="128" ry="19" fill="none" stroke="#8f3a35" strokeWidth="5" strokeDasharray="9 6" />
-      <ellipse cx="160" cy="300" rx="80" ry="11" fill="#22090c" opacity=".6" />
-      <path d="M146 204h28q-7 18 3 34 9 16-4 28 6 14 42 20 13 4 7 13-30 0-52-15h-20q-22 15-52 15-6-9 7-13 36-6 42-20-13-12-4-28 10-16 3-34z" fill="url(#bois)" />
-      <path d="M22 176v14q0 28 138 28t138-28v-14z" fill="url(#bois)" />
-      <path d="M22 184q4 25 138 25t138-25" fill="none" stroke="#c9a24e" strokeWidth="1.5" opacity=".7" />
-      <ellipse cx="160" cy="176" rx="138" ry="28" fill="url(#plateau)" />
-      <ellipse cx="160" cy="176" rx="120" ry="22" fill="none" stroke="#d09a5c" strokeWidth="1.5" opacity=".55" />
+      <Gueridon />
       <ellipse cx="160" cy="172" rx="100" ry="19" fill="#ffe2a0" opacity=".22" />
       <ellipse cx="160" cy="178" rx="52" ry="9" fill="#1c0e05" opacity=".5" />
       <path d="M118 158h84l12 18q-54 12-108 0z" fill="url(#laiton)" />
@@ -93,6 +100,20 @@ export function TableRonde() {
       <path d="M62 128q7-3 14 0v46q-7 5-14 0z" fill="url(#cire)" /><ellipse cx="69" cy="176" rx="17" ry="5" fill="url(#laiton)" />
       <Flamme x={69} y={128} />
       <path d="M238 158h28q0 20-14 20t-14-20z" fill="#d9ccb0" /><path d="M266 162q10 0 7 7-3 5-10 4" fill="none" stroke="#d9ccb0" strokeWidth="3" /><ellipse cx="252" cy="158" rx="14" ry="3.5" fill="#6b3d1c" />
+    </svg>
+  );
+}
+
+// Seconde table : la pile à lire, dessinée en HTML par-dessus (.pile dans livres.css),
+// est posée au milieu du plateau (y = 180).
+export function TableDeLecture() {
+  return (
+    <svg viewBox="0 0 320 330" aria-hidden="true">
+      <Gueridon />
+      <ellipse cx="160" cy="180" rx="96" ry="12" fill="#1c0e05" opacity=".55" />
+      <path d="M262 142q7-3 14 0v30q-7 5-14 0z" fill="url(#cire)" /><ellipse cx="269" cy="174" rx="16" ry="4.5" fill="url(#laiton)" />
+      <Flamme x={269} y={142} />
+      <g fill="none" stroke="#c9a24e" strokeWidth="2.5"><ellipse cx="128" cy="194" rx="13" ry="5.5" /><ellipse cx="162" cy="195" rx="13" ry="5.5" /><path d="M141 193q4-3 8 0M115 193l-13-9M175 194l12-9" /></g>
     </svg>
   );
 }
