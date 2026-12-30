@@ -52,4 +52,5 @@ garde rien (la recherche de livres part aussi du navigateur). Sans compte : essa
 `isbn`, `couverture` (URL Google Books / Open Library, vignette `data:image/jpeg`, ou vide),
 `formats` (`["livre"]`, `["ebook"]` ou les deux), `etagere` (id d'une étagère ; vide ou inconnu = « À ranger »),
 `lu` (booléen), `souhait` (booléen : dans la wishlist, pas possédé, donc `formats` vide),
-`pal` (nombre : place dans la pile à lire, le plus petit au sommet ; 0 ou absent = pas dedans), `notes`, `ajoute` (date ISO).
+`pal` (nombre : place dans la pile à lire, le plus petit au sommet ; 0 ou absent = pas dedans),
+`place` (nombre : rang sur son étagère dans le tri « Mon ordre » ; absent = après les autres), `notes`, `ajoute` (date ISO).

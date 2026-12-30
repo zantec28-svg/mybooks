@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { pileALire, sousLaPile, surLaPile } from "@/lib/bibliotheque";
+import { pileALire, rangerLivres, sousLaPile, surLaPile } from "@/lib/bibliotheque";
 import { Bibelots, BougiesFlottantes, Degrades, Fenetre as FenetreGothique, TableDeLecture, TableRonde, Tapis } from "./Decor";
 import { charger, lireCodeBarres } from "./photo";
 import Salle3D from "./trois/Salle3D";
@@ -297,6 +297,48 @@ function Formulaire({ cible, etagere = "", souhait = false, bas, rechercher, dat
   );
 }
 
+// Ordre des livres d'une étagère : on arrange la liste, puis on enregistre en une fois.
+function OrdreLivres({ livres, onRanger }) {
+  const [liste, setListe] = useState(livres);
+  const [enCours, setEnCours] = useState(false);
+  const [msg, setMsg] = useState({ texte: "" });
+  const change = liste.some((l, i) => l.id !== livres[i]?.id);
+  function mettre(i, j) {
+    const n = [...liste];
+    n.splice(j, 0, ...n.splice(i, 1));
+    setListe(n);
+    setMsg({ texte: "" });
+  }
+  async function enregistrer() {
+    setEnCours(true);
+    const r = await onRanger(liste.map((l) => l.id)).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    setEnCours(false);
+    setMsg(r.erreur ? { texte: r.erreur, erreur: true } : { texte: "Ordre enregistré." });
+  }
+  return (
+    <section className="ordre">
+      <h3>Ordre des livres</h3>
+      <ol>
+        {liste.map((l, i) => (
+          <li key={l.id}>
+            <select aria-label={`Place de ${l.titre}`} value={i} disabled={enCours} onChange={(e) => mettre(i, Number(e.target.value))}>
+              {liste.map((x, j) => <option key={x.id} value={j}>{j + 1}</option>)}
+            </select>
+            <Couverture key={l.couverture} livre={l} />
+            <span>{l.titre}</span>
+            <button type="button" className="btn" aria-label={`Avancer ${l.titre}`} disabled={enCours || i === 0} onClick={() => mettre(i, i - 1)}>↑</button>
+            <button type="button" className="btn" aria-label={`Reculer ${l.titre}`} disabled={enCours || i === liste.length - 1} onClick={() => mettre(i, i + 1)}>↓</button>
+          </li>
+        ))}
+      </ol>
+      <div className="actions">
+        <button type="button" className="btn primary" disabled={enCours || !change} onClick={enregistrer}>{enCours ? "Enregistrement…" : "Enregistrer l’ordre"}</button>
+        <span className={msg.erreur ? "msg erreur" : "msg"} role="status">{msg.texte}</span>
+      </div>
+    </section>
+  );
+}
+
 // Créer (cible null) ou gérer une étagère.
 function GestionEtagere({ cible, rang, total, nbLivres, onAction }) {
   const [nom, setNom] = useState(cible?.nom || "");
@@ -313,14 +355,14 @@ function GestionEtagere({ cible, rang, total, nbLivres, onAction }) {
     <form onSubmit={(e) => { e.preventDefault(); agir(cible ? "renommer" : "creer"); }}>
       <h2>{cible ? "Gérer l’étagère" : "Nouvelle étagère"}</h2>
       <label className="choix-etagere">Nom
-        <input data-curseur="" required maxLength={60} placeholder="Une collection, un auteur, un genre…" value={nom} onChange={(e) => setNom(e.target.value)} />
+        <input data-curseur={cible ? undefined : ""} required maxLength={60} placeholder="Une collection, un auteur, un genre…" value={nom} onChange={(e) => setNom(e.target.value)} />
       </label>
       <div className="actions">
         <button type="submit" className="btn primary" disabled={enCours}>{cible ? "Renommer" : "Créer l’étagère"}</button>
         {cible && (
           <>
-            <button type="button" className="btn" disabled={enCours || rang === 0} onClick={() => agir("monter")}>Avancer</button>
-            <button type="button" className="btn" disabled={enCours || rang === total - 1} onClick={() => agir("descendre")}>Reculer</button>
+            <button type="button" className="btn" disabled={enCours || rang === 0} onClick={() => agir("monter")}>Avancer l’étagère</button>
+            <button type="button" className="btn" disabled={enCours || rang === total - 1} onClick={() => agir("descendre")}>Reculer l’étagère</button>
             <button type="button" className="btn danger" disabled={enCours}
               onClick={() => confirm(`Supprimer l’étagère « ${cible.nom} » ?${nbLivres ? " Ses livres sont gardés et passent dans « À ranger »." : ""}`) && agir("supprimer")}>Supprimer</button>
           </>
@@ -332,8 +374,11 @@ function GestionEtagere({ cible, rang, total, nbLivres, onAction }) {
 }
 
 const nomAuteur = (l) => l.auteurs.split(",")[0].trim().split(/\s+/).pop();
+const parParution = (a, b) => (a.annee || "9999").localeCompare(b.annee || "9999");
 const TRIS = {
-  parution: ["Ordre de parution", (a, b) => (a.annee || "9999").localeCompare(b.annee || "9999")],
+  // Les livres jamais placés à la main viennent après les autres, par ordre de parution
+  manuel: ["Mon ordre", (a, b) => (a.place || 1e9) - (b.place || 1e9) || parParution(a, b)],
+  parution: ["Ordre de parution", parParution],
   ajout: ["Derniers ajouts", (a, b) => (b.ajoute || "").localeCompare(a.ajoute || "")],
   auteur: ["Auteur A → Z", (a, b) => nomAuteur(a).localeCompare(nomAuteur(b), "fr") || (a.annee || "").localeCompare(b.annee || "")],
   titre: ["Titre A → Z", (a, b) => a.titre.localeCompare(b.titre, "fr", { numeric: true })],
@@ -446,20 +491,27 @@ function ListeEbooks({ ebooks, recherche, onOuvrir }) {
 
 function Etagere({ etagere, ordre, livres, canEdit, depot, onOuvrir, onAjouter, onGerer }) {
   const [survol, setSurvol] = useState(false);
+  const [repere, setRepere] = useState(null); // { id, apres } : où tomberait le livre glissé
   const depots = canEdit && {
     onDragOver: (e) => { e.preventDefault(); setSurvol(true); },
-    onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setSurvol(false); },
-    onDrop: (e) => { e.preventDefault(); setSurvol(false); depot(e.dataTransfer.getData("text/plain")); },
+    onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setSurvol(false); setRepere(null); } },
+    onDrop: (e) => { e.preventDefault(); setSurvol(false); setRepere(null); depot(e.dataTransfer.getData("text/plain"), repere); },
+  };
+  const surLivre = (id) => (e) => {
+    const { left, width } = e.currentTarget.getBoundingClientRect();
+    const apres = e.clientX > left + width / 2;
+    if (repere?.id !== id || repere.apres !== apres) setRepere({ id, apres });
   };
   return (
     <section className={survol ? "etagere survol" : "etagere"} style={{ order: ordre }} aria-label={`Étagère ${etagere.nom}`} {...depots}>
       <div className="fronton">
         <h2>{etagere.nom}</h2>
-        {canEdit && onGerer && <button type="button" className="gerer" aria-label={`Gérer l’étagère ${etagere.nom}`} title="Renommer, déplacer, supprimer" onClick={onGerer}>✎</button>}
+        {canEdit && onGerer && <button type="button" className="gerer" aria-label={`Gérer l’étagère ${etagere.nom}`} title="Ranger les livres, renommer, déplacer" onClick={onGerer}>✎</button>}
       </div>
       <ul className="rangees">
         {livres.map((l) => (
-          <li key={l.id} draggable={canEdit} onDragStart={(e) => e.dataTransfer.setData("text/plain", l.id)}>
+          <li key={l.id} className={repere?.id === l.id ? (repere.apres ? "ici apres" : "ici") : undefined} draggable={canEdit}
+            onDragOver={canEdit ? surLivre(l.id) : undefined} onDragStart={(e) => e.dataTransfer.setData("text/plain", l.id)}>
             <button type="button" className="tome" title={`${l.titre}${l.auteurs ? ` – ${l.auteurs}` : ""}`}
               aria-label={[l.titre, l.auteurs, l.annee, nomFormats(l), l.lu ? "lu" : "pas encore lu"].filter(Boolean).join(", ")}
               style={{ "--ecart": `${hasard(l.id) % 16}px` }} onClick={() => onOuvrir(l)}>
@@ -484,7 +536,7 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
   // null, ou { mode: "fiche" | "modif" | "nouveau" | "liseuse" | "pal" | "wishlist" | "etagere", id, etagere, souhait, retour }
   const [ouvert, setOuvert] = useState(null);
   const [lecture, setLecture] = useState("tous");
-  const [tri, setTri] = useState("parution");
+  const [tri, setTri] = useState("manuel");
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState("");
   const [vue, setVue] = useState("2d");
@@ -526,14 +578,36 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
     return { ...r, livre };
   }
 
-  async function deplacer(id, etagere) {
+  async function deplacer(id, etagere, repere) {
     const livre = data.find((l) => l.id === id);
-    if (!livre || (livre.etagere || "") === etagere) return;
+    if (!livre) return;
+    const reste = etagereDe(livre) === etagere && livre.formats.includes("livre");
+    if (tri === "manuel" && (reste || repere)) {
+      const ids = surEtagere(etagere).map((l) => l.id).filter((x) => x !== id);
+      const i = repere?.id === id ? -2 : ids.indexOf(repere?.id);
+      if (i === -2) return; // reposé sur lui-même
+      ids.splice(i < 0 ? ids.length : i + (repere.apres ? 1 : 0), 0, id);
+      if (livre.formats.includes("livre")) return ranger(ids, reste ? null : { id, etagere });
+    }
+    if (reste) return setMsg("Pour changer l’ordre, choisis le tri « Mon ordre ».");
     const avant = data;
     setData(data.map((l) => (l.id === id ? { ...l, etagere } : l))); // tout de suite à l'écran
     setMsg("Enregistrement…");
     const r = await enregistrer({ ...livre, etagere }).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
     if (r.erreur) { setData(avant); setMsg(r.erreur); }
+  }
+
+  // Toute l'étagère dans « Mon ordre », même les livres masqués par un filtre
+  const etagereDe = (l) => (etageres.some((e) => e.id === l.etagere) ? l.etagere : "");
+  const surEtagere = (id) => data.filter((l) => l.formats.includes("livre") && etagereDe(l) === id).sort(TRIS.manuel[1]);
+
+  async function ranger(ids, deplace = null) {
+    const avant = data;
+    setData(rangerLivres(data, ids, deplace)); // tout de suite à l'écran
+    setMsg("Enregistrement…");
+    const r = await depot.ranger(ids, deplace).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    if (r.erreur) { setData(avant); setMsg(r.erreur); } else { setData(r.data); setTri("manuel"); enregistre(); }
+    return r;
   }
 
   // Livre glissé sur la table de lecture
@@ -590,10 +664,10 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
     <div className={`meuble ${cote}`}>
       <div className="couronne" aria-hidden="true" />
       {m.rayons.map(({ e, ordre, livres }) => (
-        <Etagere key={e.id} etagere={e} ordre={ordre} livres={livres} canEdit={canEdit} depot={(id) => deplacer(id, e.id)}
+        <Etagere key={e.id} etagere={e} ordre={ordre} livres={livres} canEdit={canEdit} depot={(id, repere) => deplacer(id, e.id, repere)}
           onOuvrir={(l) => setOuvert({ mode: "fiche", id: l.id })}
           onAjouter={() => { setMsg(""); setOuvert({ mode: "nouveau", etagere: e.id }); }}
-          onGerer={e.id ? () => setOuvert({ mode: "etagere", etagere: e.id }) : null} />
+          onGerer={e.id || livres.length > 1 ? () => setOuvert({ mode: "etagere", etagere: e.id }) : null} />
       ))}
       <div className="libre" aria-hidden="true"><Bibelots graine={cote === "gauche" ? 2 : 5} /></div>
     </div>
@@ -632,7 +706,7 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
 
       {vue === "3d" ? (
         <Salle3D rayons={rayons.map(({ e, livres }) => ({ ...e, livres }))} ebooks={[...ebooks].sort(TRIS.ajout[1])} pile={pile} souhaits={souhaits}
-          occupee={Boolean(ouvert)} surClic={clic3d} surVue={(v) => setRecul(v.accueil)}
+          canEdit={canEdit} occupee={Boolean(ouvert)} surClic={clic3d} surVue={(v) => setRecul(v.accueil)}
           surPanne={() => { setVue("2d"); setMsg("La 3D n’est pas disponible sur cet appareil."); }} />
       ) : (
         <>
@@ -699,9 +773,14 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
       )}
       {ouvert?.mode === "etagere" && (etagereOuverte || !ouvert.etagere) && (
         <Fenetre titre="Étagère" onFermer={fermer}>
-          <GestionEtagere cible={etagereOuverte || null} rang={etageres.indexOf(etagereOuverte)} total={etageres.length}
-            nbLivres={data.filter((l) => l.etagere === ouvert.etagere).length}
-            onAction={async (...a) => { const r = await changerEtageres(...a); if (r.ok && ["creer", "renommer", "supprimer"].includes(a[0])) fermer(); return r; }} />
+          {ouvert.etagere === "" ? <h2>À ranger</h2> : (
+            <GestionEtagere cible={etagereOuverte || null} rang={etageres.indexOf(etagereOuverte)} total={etageres.length}
+              nbLivres={data.filter((l) => l.etagere === ouvert.etagere).length}
+              onAction={async (...a) => { const r = await changerEtageres(...a); if (r.ok && ["creer", "renommer", "supprimer"].includes(a[0])) fermer(); return r; }} />
+          )}
+          {ouvert.etagere !== undefined && surEtagere(ouvert.etagere).length > 1 && (
+            <OrdreLivres key={ouvert.etagere} livres={surEtagere(ouvert.etagere)} onRanger={(ids) => ranger(ids)} />
+          )}
         </Fenetre>
       )}
       {livreOuvert && (

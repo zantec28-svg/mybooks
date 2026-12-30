@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { nettoyerLivre } from "@/lib/bibliotheque";
 import { refus } from "@/lib/code";
 import { changerEtagere } from "@/lib/etageres";
-import { ajouterLivre, ecritureConfiguree, modifierLivre, supprimerLivre } from "@/lib/livres";
+import { ajouterLivre, ecritureConfiguree, modifierLivre, ordonnerLivres, supprimerLivre } from "@/lib/livres";
 
 const texte = (v, max = 200) => String(v ?? "").trim().slice(0, max);
 const NON_CONFIGURE = { erreur: "Écriture non configurée sur le serveur (variable GITHUB_TOKEN)." };
@@ -42,6 +42,18 @@ export async function retirerLivre(id, code) {
     return { ok: true, data: await supprimerLivre(texte(id, 40)) };
   } catch (e) {
     return { erreur: e.message || "Suppression impossible." };
+  }
+}
+
+// Ordre des livres d'une étagère : voir rangerLivres (lib/bibliotheque.js).
+export async function ranger(ids, deplace, code) {
+  const r = await refus(code);
+  if (r) return r;
+  if (!ecritureConfiguree()) return NON_CONFIGURE;
+  try {
+    return { ok: true, data: await ordonnerLivres(ids, deplace) };
+  } catch (e) {
+    return { erreur: e.message || "Rangement impossible." };
   }
 }
 

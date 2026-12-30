@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { enregistrerLivre, gererEtagere, retirerLivre, verifierCode } from "./actions";
+import { enregistrerLivre, gererEtagere, ranger, retirerLivre, verifierCode } from "./actions";
 import Livres from "./Livres";
 
 // Ma bibliothèque : visible par tous, modifiable avec le code, enregistrée dans le dépôt.
@@ -26,6 +26,7 @@ export default function Perso({ livres, etageres: etageresInitiales }) {
     enregistre: "Enregistré. Les visiteurs verront le changement dans une minute environ.",
     enregistrer: (livre) => enregistrerLivre(livre, code),
     retirer: (id) => retirerLivre(id, code),
+    ranger: (ids, deplace) => ranger(ids, deplace, code),
     gererEtagere: (op, id, nom) => gererEtagere(op, id, nom, code),
     rechercher: async (corps, signal) => (await fetch("/recherche", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, ...corps }), signal,

@@ -5,7 +5,7 @@ import { rechercher } from "@/lib/recherche";
 import { Bibelots, BougiesFlottantes, Degrades } from "../Decor";
 import Livres, { Fenetre } from "../Livres";
 import { creerDrive, preparer } from "./drive";
-import { depuisTexte, enregistrerDans, etagereDans, fusionnerDans, retirerDe, versTexte, vide } from "./fichier";
+import { depuisTexte, enregistrerDans, etagereDans, fusionnerDans, rangerDans, retirerDe, versTexte, vide } from "./fichier";
 
 // Dans ce navigateur : la bibliothèque d'essai, ou une copie de celle du Drive (affichée
 // tout de suite à l'ouverture, avant de se reconnecter).
@@ -139,6 +139,7 @@ export default function Partage({ clientId }) {
     enregistre: mode === "google" ? "Enregistré dans ton Google Drive." : "Enregistré dans ce navigateur seulement.",
     enregistrer: (livre) => modifier((b) => enregistrerDans(b, livre)),
     retirer: (id) => modifier((b) => retirerDe(b, id)),
+    ranger: (ids, deplace) => modifier((b) => rangerDans(b, ids, deplace)),
     gererEtagere: (op, id, nom) => modifier((b) => etagereDans(b, op, id, nom)),
     rechercher: (corps) => rechercher(corps),
   }), [mode]); // eslint-disable-line react-hooks/exhaustive-deps
