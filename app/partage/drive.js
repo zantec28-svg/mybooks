@@ -1,4 +1,4 @@
-import { depuisTexte, versTexte, vide } from "./fichier";
+import { depuisTexte, versTexte, vide } from "@/lib/fichier";
 
 // Google Drive, directement depuis le navigateur. L'autorisation demandée (drive.file) ne donne
 // accès qu'aux fichiers créés par l'application, jamais au reste du Drive. Le jeton reçu dure

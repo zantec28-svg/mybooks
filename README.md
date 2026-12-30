@@ -4,8 +4,8 @@ Suivi de ma bibliothèque : on tape le titre d'un livre (ou on scanne son ISBN) 
 couverture, les auteurs et l'année de parution se remplissent tout seuls, gratuitement,
 grâce à Google Books, Open Library et au catalogue de la BnF. Chaque titre indique le format possédé (livre et/ou
 ebook) et s'il a été lu. Les livres se rangent sur des étagères à nommer soi-même, les ebooks
-sont dans la liseuse posée sur la table. Une seconde table porte la pile à lire, et un parchemin la wishlist. La bibliothèque est visible par tous ; un code d'accès est demandé
-pour la modifier. Next.js, hébergé sur Vercel.
+sont dans la liseuse posée sur la table. Une seconde table porte la pile à lire, et un parchemin la wishlist. Chacun peut créer un compte
+(e-mail et mot de passe) et a sa propre bibliothèque ; les visiteurs voient celle du propriétaire du site. Next.js, hébergé sur Vercel.
 
 ```bash
 npm install
@@ -14,8 +14,10 @@ npm run dev
 
 Variables d’environnement (Vercel → Settings → Environment Variables) :
 
-- `APP_PIN` : code d’accès pour modifier la bibliothèque.
-- `GITHUB_TOKEN` : jeton fine-grained limité à ce dépôt (Contents: Read and write), pour enregistrer.
+- `DATABASE_URL` : base Neon des comptes et des bibliothèques (ajoutée par l'intégration Neon : Vercel → Storage).
+- `RESEND_API_KEY` : envoi des e-mails « mot de passe oublié » (resend.com, domaine `pauwels.ovh` à valider).
+- `APP_PIN` : ancien code d'accès, nécessaire une seule fois pour rattacher la bibliothèque d'origine à un compte.
+- Facultatif : `CONTACT_EMAIL` (affiché sur la page Confidentialité), `EMAIL_EXPEDITEUR`, `SITE_URL`.
 - `GOOGLE_BOOKS_KEY` : clé Google Books gratuite (console.cloud.google.com → activer « Books API » →
   Identifiants → Clé API). Fortement conseillée : sans elle, Google ne répond presque jamais et il manque des couvertures.
 

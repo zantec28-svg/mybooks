@@ -354,3 +354,17 @@ dialog.liseuse { --bg: #fbfaf6; --line: #b9b6ad; --muted: #56544e; --accent: #1f
 .ordre .reliure b { font-size: .34rem; }
 .ordre li .btn { flex: none; width: 44px; padding: 0; }
 .ordre .msg { margin: 0; }
+
+/* ---- Compte ---- */
+.form-compte { display: grid; gap: 12px; }
+.form-compte p { margin: 0; }
+.form-compte label { display: flex; flex-direction: column; gap: 3px; font-size: .95rem; color: var(--muted); }
+.form-compte input { font-size: 1.06rem; color: var(--encre); }
+.form-compte .actions { margin-top: 2px; }
+.liens-compte { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 14px; }
+.reglage { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.reglage summary { cursor: pointer; min-height: 30px; }
+.reglage form { margin-top: 10px; }
+.accueil .form-compte input { background: var(--bg); border-color: var(--line); }
+.accueil.texte { text-align: left; }
+.accueil.texte h3 { margin: 18px 0 4px; }

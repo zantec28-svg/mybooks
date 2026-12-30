@@ -1,72 +1,78 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-import { nettoyerLivre } from "@/lib/bibliotheque";
-import { refus } from "@/lib/code";
-import { changerEtagere } from "@/lib/etageres";
-import { ajouterLivre, ecritureConfiguree, modifierLivre, ordonnerLivres, supprimerLivre } from "@/lib/livres";
+import { after } from "next/server";
+import { modifierBiblio, reclamerVitrine } from "@/lib/biblio-bd";
+import { codeValide } from "@/lib/code";
+import * as comptes from "@/lib/comptes";
+import { courrielConfigure, envoyerOubli } from "@/lib/courriel";
+import { enregistrerDans, etagereDans, rangerDans, retirerDe } from "@/lib/fichier";
 
 const texte = (v, max = 200) => String(v ?? "").trim().slice(0, max);
-const NON_CONFIGURE = { erreur: "Écriture non configurée sur le serveur (variable GITHUB_TOKEN)." };
 
-// Bouton « Modifier » : le code est-il le bon ?
-export async function verifierCode(code) {
-  const r = await refus(code);
-  return r ? { erreur: r.code ? "Code incorrect." : r.erreur } : { ok: true };
-}
-
-// Ajout (sans id) ou modification (avec id) d'un livre.
-export async function enregistrerLivre(saisie, code) {
-  const r = await refus(code);
-  if (r) return r;
-  if (!ecritureConfiguree()) return NON_CONFIGURE;
-
+// Renvoie { ok: true, … } ou { erreur } : le navigateur affiche l'erreur telle quelle.
+async function repondre(fn) {
   try {
-    const livre = nettoyerLivre(saisie);
-    const id = texte(saisie.id, 40);
-    const nouvelId = id || randomUUID();
-    const data = id
-      ? await modifierLivre(id, livre)
-      : await ajouterLivre({ id: nouvelId, ...livre, ajoute: new Date().toISOString() });
-    return { ok: true, id: nouvelId, data };
+    return { ok: true, ...(await fn()) };
   } catch (e) {
+    if (e instanceof TypeError) return { erreur: "Demande illisible." };
     return { erreur: e.message || "Enregistrement impossible." };
   }
 }
 
-export async function retirerLivre(id, code) {
-  const r = await refus(code);
-  if (r) return r;
-  if (!ecritureConfiguree()) return NON_CONFIGURE;
-  try {
-    return { ok: true, data: await supprimerLivre(texte(id, 40)) };
-  } catch (e) {
-    return { erreur: e.message || "Suppression impossible." };
-  }
-}
+// ---- Bibliothèque : toujours celle du compte connecté
+const modifier = (fn) => repondre(async () => modifierBiblio((await comptes.exigerCompte()).id, fn));
 
+// Ajout (sans id) ou modification (avec id) d'un livre.
+export async function enregistrerLivre(livre) {
+  return modifier((b) => enregistrerDans(b, livre));
+}
+export async function retirerLivre(id) {
+  return modifier((b) => retirerDe(b, texte(id, 40)));
+}
 // Ordre des livres d'une étagère : voir rangerLivres (lib/bibliotheque.js).
-export async function ranger(ids, deplace, code) {
-  const r = await refus(code);
-  if (r) return r;
-  if (!ecritureConfiguree()) return NON_CONFIGURE;
-  try {
-    return { ok: true, data: await ordonnerLivres(ids, deplace) };
-  } catch (e) {
-    return { erreur: e.message || "Rangement impossible." };
-  }
+export async function ranger(ids, deplace) {
+  return modifier((b) => rangerDans(b, ids, deplace));
+}
+export async function gererEtagere(op, id, nom) {
+  if (!["creer", "renommer", "supprimer", "monter", "descendre"].includes(op)) return { erreur: "Action inconnue." };
+  return modifier((b) => etagereDans(b, op, texte(id, 40), nom));
 }
 
-export async function gererEtagere(op, id, nom, code) {
-  const r = await refus(code);
-  if (r) return r;
-  if (!ecritureConfiguree()) return NON_CONFIGURE;
-  if (!["creer", "renommer", "supprimer", "monter", "descendre"].includes(op)) return { erreur: "Action inconnue." };
-  const propre = texte(nom, 60);
-  if (!propre && (op === "creer" || op === "renommer")) return { erreur: "Donne un nom à l’étagère." };
-  try {
-    return { ok: true, ...(await changerEtagere(op, texte(id, 40), propre)) };
-  } catch (e) {
-    return { erreur: e.message || "Modification impossible." };
-  }
+// ---- Compte
+export async function creerCompte(email, mdp) {
+  return repondre(() => comptes.creerCompte(email, mdp));
+}
+export async function connecter(email, mdp) {
+  return repondre(() => comptes.connecter(email, mdp));
+}
+export async function deconnecter() {
+  return repondre(() => comptes.fermerSession());
+}
+export async function changerMdp(actuel, nouveau) {
+  return repondre(async () => comptes.changerMdp((await comptes.exigerCompte()).id, actuel, nouveau));
+}
+export async function supprimerCompte(mdp) {
+  return repondre(async () => comptes.supprimerCompte((await comptes.exigerCompte()).id, mdp));
+}
+export async function oublier(saisie) {
+  return repondre(async () => {
+    if (!courrielConfigure()) throw new Error("L’envoi d’e-mails n’est pas encore configuré sur ce site.");
+    const email = comptes.lireEmail(saisie);
+    const jeton = await comptes.demanderOubli(email);
+    // Envoi après la réponse : elle est la même, et aussi rapide, que l'adresse existe ou non
+    if (jeton) after(() => envoyerOubli(email, jeton).catch((e) => console.error(e.message)));
+  });
+}
+export async function reinitialiser(jeton, mdp) {
+  return repondre(() => comptes.reinitialiser(jeton, mdp));
+}
+
+// Le propriétaire de la bibliothèque d'origine la rattache à son compte avec l'ancien code.
+export async function reclamer(code) {
+  return repondre(async () => {
+    const { id } = await comptes.exigerCompte();
+    await comptes.limiter("reclamer", 20, 1440); // tous comptes confondus : le code est court
+    if (!codeValide(code)) throw new Error("Code incorrect.");
+    await reclamerVitrine(id);
+  });
 }

@@ -9,8 +9,8 @@ sur Vercel. Même modèle que le dépôt `vinyles`. Répondre à l'utilisateur e
 
 ## Organisation
 
-- Deux pages, une seule interface : `/` (`app/Perso.jsx`, ma bibliothèque publique, protégée par le code,
-  enregistrée dans le dépôt) et `/partage` (`app/partage/`, voir plus bas).
+- `/` (`app/page.jsx`, `app/Perso.jsx`) : connecté, sa propre bibliothèque ; visiteur, la « vitrine » (celle du
+  propriétaire du site) en lecture seule. `/partage` : ancienne version Google Drive, en sommeil (`app/partage/`, voir plus bas).
 - `app/Livres.jsx` : interface (étagères, filtres, fiche, formulaire). Elle enregistre par l'objet `depot` reçu. `app/photo.js` : photo et
   lecture du code-barres dans le navigateur.
 - `app/Decor.jsx` : dessins SVG du décor (bougies, fenêtre, table ronde et liseuse, bibelots).
@@ -25,13 +25,19 @@ sur Vercel. Même modèle que le dépôt `vinyles`. Répondre à l'utilisateur e
   three.js (chargée seulement en 3D). Toute nouveauté du décor est à faire dans les deux vues.
 - `app/couverture/route.js` : relaie les couvertures pour la 3D, limité à Open Library et Google Books.
 - `lib/bibliotheque.js` : contrôle d'une saisie et ordre de la pile, utilisables côté serveur et navigateur.
-- `app/actions.js` (enregistrer, retirer, gérer les étagères) et `app/recherche/route.js` (recherche pendant la frappe) :
-  **chacun commence par vérifier le code** (`refus(code)`, `lib/code.js`).
+- `app/Compte.jsx` : fenêtres « Connexion » et « Mon compte ». `app/mot-de-passe` : lien reçu par e-mail.
+  `app/confidentialite` : à tenir à jour si on enregistre autre chose ou change d'hébergeur.
+- `app/actions.js` et `app/recherche/route.js` : **chacun part du compte connecté** (`exigerCompte()`,
+  `lib/comptes.js`). Ne jamais accepter un identifiant de compte envoyé par le navigateur.
+- `lib/comptes.js` : mots de passe (scrypt), sessions (cookie httpOnly 60 jours, jetons gardés hachés), limites
+  d'essais, mot de passe oublié. `lib/courriel.js` : envoi par Resend.
 - `lib/recherche.js` : Google Books + Open Library + catalogue de la BnF (sans couvertures), résultats fusionnés. Ne pas ajouter de service payant.
-- `lib/livres.js` + `lib/github.js` : lecture de `data/livres.json`, écriture par commit via l'API
-  GitHub (chaque commit redéploie, ~1 min).
-
-- `lib/etageres.js` : étagères nommées, dans l'ordre, dans `data/etageres.json` (`[{ id, nom }]`).
+- `lib/bd.js` + `lib/biblio-bd.js` : base Postgres **Neon** propre à cette application (pas celle des vinyles). Une
+  ligne de `bibliotheques` par compte, `livres` et `etageres` en JSON. Au premier accès, les tables sont créées et
+  `data/*.json` devient la vitrine ; ces fichiers ne servent ensuite plus qu'aux aperçus Vercel et au développement
+  sans `DATABASE_URL` (lecture seule).
+- `lib/fichier.js` : opérations sur une bibliothèque `{ livres, etageres }` (base et version Drive).
+- Le propriétaire rattache la vitrine à son compte avec l'ancien code `APP_PIN` (« Mon compte »), une seule fois.
 
 ## Version partagée (`/partage`)
 
@@ -40,13 +46,13 @@ En sommeil (page introuvable) tant que `GOOGLE_CLIENT_ID` n'est pas défini sur 
 Chaque lectrice a sa bibliothèque dans un fichier JSON de **son** Google Drive ; le serveur ne reçoit ni ne
 garde rien (la recherche de livres part aussi du navigateur). Sans compte : essai dans `localStorage`.
 
-- `fichier.js` : format du fichier, contrôle, fusion. Un fichier illisible doit lever une erreur, jamais
+- `lib/fichier.js` : format du fichier, contrôle, fusion. Un fichier illisible doit lever une erreur, jamais
   être pris pour une bibliothèque vide (il serait écrasé).
 - `drive.js` : connexion (Google Identity Services, autorisation `drive.file` seulement) et lecture/écriture.
   Toujours relire le fichier avant d'écrire, pour ne pas perdre un ajout fait sur un autre appareil.
 - `Partage.jsx` : accueil, sauvegarde, export et reprise d'une liste.
 
-## Un livre dans data/livres.json
+## Un livre
 
 `id`, `titre`, `auteurs` (séparés par des virgules), `annee` (première parution si connue), `editeur`,
 `isbn`, `couverture` (URL Google Books / Open Library, vignette `data:image/jpeg`, ou vide),

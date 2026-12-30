@@ -5,7 +5,7 @@ import { rechercher } from "@/lib/recherche";
 import { Bibelots, BougiesFlottantes, Degrades } from "../Decor";
 import Livres, { Fenetre } from "../Livres";
 import { creerDrive, preparer } from "./drive";
-import { depuisTexte, enregistrerDans, etagereDans, fusionnerDans, rangerDans, retirerDe, versTexte, vide } from "./fichier";
+import { depuisTexte, enregistrerDans, etagereDans, fusionnerDans, rangerDans, retirerDe, versTexte, vide } from "@/lib/fichier";
 
 // Dans ce navigateur : la bibliothèque d'essai, ou une copie de celle du Drive (affichée
 // tout de suite à l'ouverture, avant de se reconnecter).

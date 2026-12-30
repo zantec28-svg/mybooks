@@ -532,7 +532,7 @@ const A_RANGER = { id: "", nom: "À ranger" };
 
 // `depot` : où sont enregistrés les livres, { enregistrer, retirer, gererEtagere, rechercher,
 // enregistre (message) }. `outils` : boutons propres à la page ; `avis` : son message.
-export default function Livres({ data, etageres, setData, setEtageres, canEdit, depot, outils, avis }) {
+export default function Livres({ data, etageres, setData, setEtageres, canEdit, depot, outils, avis, invite }) {
   // null, ou { mode: "fiche" | "modif" | "nouveau" | "liseuse" | "pal" | "wishlist" | "etagere", id, etagere, souhait, retour }
   const [ouvert, setOuvert] = useState(null);
   const [lecture, setLecture] = useState("tous");
@@ -701,7 +701,7 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
             {outils}
           </div>
         </div>
-        <p className="msg-global" role="status">{avis || msg || (filtre && !visibles.length && !(q.trim() && souhaits.length) ? "Aucun livre ne correspond." : "")}</p>
+        <p className="msg-global" role="status">{avis || msg || (filtre && !visibles.length && !(q.trim() && souhaits.length) ? "Aucun livre ne correspond." : invite)}</p>
       </header>
 
       {vue === "3d" ? (
