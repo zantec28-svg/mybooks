@@ -171,5 +171,23 @@
     "pal": 0,
     "notes": "",
     "ajoute": "2026-12-30T15:24:46.349Z"
+  },
+  {
+    "id": "e7f705c2-0e7d-41a3-ab04-326cd0d451df",
+    "titre": "Le temple noir",
+    "auteurs": "Éric Giacometti, Jacques Ravenne",
+    "annee": "2012",
+    "editeur": "FLEUVE EDITIONS",
+    "isbn": "9782265093690",
+    "couverture": "https://covers.openlibrary.org/b/id/12565967-L.jpg",
+    "formats": [
+      "livre"
+    ],
+    "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+    "lu": false,
+    "souhait": false,
+    "pal": 0,
+    "notes": "",
+    "ajoute": "2026-12-30T15:25:05.460Z"
   }
 ]
