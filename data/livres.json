@@ -189,5 +189,23 @@
     "pal": 0,
     "notes": "",
     "ajoute": "2026-12-30T15:25:20.754Z"
+  },
+  {
+    "id": "863971df-a3a8-4201-a648-ae75dac26c19",
+    "titre": "Lux Tenebrae",
+    "auteurs": "Éric Giacometti, Jacques Ravenne",
+    "annee": "2011",
+    "editeur": "Pocket",
+    "isbn": "9782266211710",
+    "couverture": "https://covers.openlibrary.org/b/id/12360415-L.jpg",
+    "formats": [
+      "livre"
+    ],
+    "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+    "lu": false,
+    "souhait": false,
+    "pal": 0,
+    "notes": "",
+    "ajoute": "2026-12-30T15:27:02.224Z"
   }
 ]
