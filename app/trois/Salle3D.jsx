@@ -53,7 +53,7 @@ export default function Salle3D({ rayons, ebooks, pile, souhaits, occupee, surCl
           {vue.accueil ? (
             <>
               <button type="button" className="btn" onClick={() => salle.current.meuble(0)}>Parcourir les étagères</button>
-              {aide && <p>Touche un meuble, une table ou le parchemin. Glisse pour regarder autour de toi.</p>}
+              {aide && <p>Touche un meuble, une table ou l’affiche. Glisse pour regarder autour de toi.</p>}
             </>
           ) : vue.meuble >= 0 && (
             <>

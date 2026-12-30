@@ -19,7 +19,7 @@ sur Vercel. Même modèle que le dépôt `vinyles`. Répondre à l'utilisateur e
   centre ; en dessous, une seule colonne (l'ordre des étagères vient de `order`).
 - Les livres papier sont sur les étagères ; les ebooks dans la liseuse posée sur la table (un titre
   possédé dans les deux formats est aux deux endroits). La pile à lire est sur la seconde table, la
-  wishlist sur le parchemin près de la fenêtre.
+  wishlist sur le parchemin près de la fenêtre (en 3D : une affiche au mur).
 - Bouton 2D / 3D (choix gardé dans le navigateur) : la 3D remplace seulement le décor, les fenêtres et les
   données sont les mêmes. `app/trois/Salle3D.jsx` fait le lien avec React, `app/trois/salle.js` contient la scène
   three.js (chargée seulement en 3D). Toute nouveauté du décor est à faire dans les deux vues.

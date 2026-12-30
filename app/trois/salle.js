@@ -440,41 +440,52 @@ function dressePile(livres) {
   });
 }
 
-// Wishlist : un parchemin sur un chevalet, entre les deux tables
-const chevalet = new THREE.Group(); scene.add(chevalet);
-const TP = [0.74, 0.98];
-const texParchemin = toile(740, 980, () => {});
+// Wishlist : une affiche clouée au mur du fond, à droite de la fenêtre
+const affiche = new THREE.Group(); affiche.position.set(1.87, 2.02, FOND + 0.03); scene.add(affiche);
+const TA = [1.14, 1.7];
+const texAffiche = toile(800, 1193, () => {});
 {
-  const tige = (x1, y1, z1, x2, y2, z2) => maille(chevalet, new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(x1, y1, z1), new THREE.Vector3(x2, y2, z2)), 1, 0.022, 10), M.bois);
-  tige(-0.42, 0, 0.12, -0.1, 1.62, -0.2); tige(0.42, 0, 0.12, 0.1, 1.62, -0.2); tige(0, 0, -0.6, 0, 1.55, -0.22);
-  const p = new THREE.Group(); p.position.set(0, 0.97, -0.02); p.rotation.x = -0.2; chevalet.add(p);
-  boite(p, M.bois, 0.86, 0.035, 0.09, 0, -TP[1] / 2 - 0.02, 0.02); boite(p, M.sombre, 0.8, 1.02, 0.02, 0, 0, -0.018);
-  const f = maille(p, new THREE.PlaneGeometry(...TP), std({ map: texParchemin, transparent: true, roughness: 0.9, emissive: 0xffffff, emissiveMap: texParchemin, emissiveIntensity: 0.12 }), 0, 0, 0.004); f.castShadow = false;
-  maille(p, new THREE.SphereGeometry(0.016, 14, 10), M.laiton, 0, TP[1] / 2 - 0.05, 0.01);
+  const geo = new THREE.PlaneGeometry(...TA, 12, 18), p = geo.attributes.position; // le papier rebique dans les coins
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) / TA[0] * 2, y = p.getY(i) / TA[1] * 2; p.setZ(i, 0.07 * Math.max(0, Math.abs(x) + Math.abs(y) - 1.45) ** 2 * (y < 0 ? 2.4 : 1) + 0.006); }
+  geo.computeVertexNormals();
+  maille(affiche, geo, std({ map: texAffiche, transparent: true, alphaTest: 0.4, roughness: 0.95, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: texAffiche, emissiveIntensity: 0.22 }));
+  for (const [x, y] of [[-0.5, 0.78], [0.5, 0.78], [-0.5, -0.76], [0.5, -0.76]]) maille(affiche, new THREE.SphereGeometry(0.017, 14, 10), M.laiton, x, y, 0.02);
 }
-function dessineParchemin(souhaits) {
-  const c = texParchemin.image.getContext("2d"), w = 740, h = 980;
+function dessineAffiche(souhaits) {
+  const c = texAffiche.image.getContext("2d"), w = 800, h = 1193, m = w / 2;
   graine = 11;
-  c.clearRect(0, 0, w, h); c.save(); c.beginPath();
-  for (let i = 0; i <= 14; i++) c.lineTo(i * w / 14, entre(2, 16)); for (let i = 1; i <= 18; i++) c.lineTo(w - entre(2, 16), i * h / 18);
-  for (let i = 13; i >= 0; i--) c.lineTo(i * w / 14, h - entre(2, 16)); for (let i = 17; i > 0; i--) c.lineTo(entre(2, 16), i * h / 18);
-  c.clip(); c.fillStyle = "#e6d3a6"; c.fillRect(0, 0, w, h);
-  const g = c.createRadialGradient(w / 2, h / 2, 200, w / 2, h / 2, 640); g.addColorStop(0, "rgba(120,78,28,0)"); g.addColorStop(1, "rgba(120,78,28,.6)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(110,72,26,${entre(0.02, 0.09)})`; c.beginPath(); c.arc(entre(0, w), entre(0, h), entre(1, 9), 0, 7); c.fill(); }
-  c.restore(); c.textAlign = "center"; c.fillStyle = "#3a2712"; c.font = `96px ${polices.titres}`; c.fillText("Wishlist", w / 2, 170);
-  c.font = `58px ${polices.texte}`;
-  if (!souhaits.length) { c.fillStyle = "#674a22"; c.fillText("Les livres dont j’ai envie", w / 2, 300); }
-  let y = 235;
-  let n = 0;
-  for (const l of souhaits) {
-    const ls = lignes(c, l.titre, 580).slice(0, 2);
-    if (y + ls.length * 62 + 30 > 880) break;
-    c.fillStyle = "rgba(122,90,34,.45)"; c.fillRect(110, y, w - 220, 2.5); c.fillStyle = "#3a2712";
-    for (const s of ls) { y += 62; c.fillText(s, w / 2, y, 600); }
-    y += 28; n++;
+  c.clearRect(0, 0, w, h); c.save(); c.beginPath(); // bords un peu déchirés
+  for (let i = 0; i <= 24; i++) c.lineTo(i * w / 24, entre(1, 9)); for (let i = 1; i <= 34; i++) c.lineTo(w - entre(1, 9), i * h / 34);
+  for (let i = 23; i >= 0; i--) c.lineTo(i * w / 24, h - entre(1, 9)); for (let i = 33; i > 0; i--) c.lineTo(entre(1, 9), i * h / 34);
+  c.clip(); c.fillStyle = "#ead9b0"; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 300; i++) { c.fillStyle = `rgba(110,72,26,${entre(0.02, 0.08)})`; c.beginPath(); c.arc(entre(0, w), entre(0, h), entre(1, 11), 0, 7); c.fill(); }
+  c.fillStyle = "rgba(120,78,28,.13)"; c.fillRect(0, h / 2 - 2, w, 4); c.fillRect(m - 2, 0, 4, h); // traces de pliure
+  const g = c.createRadialGradient(m, h / 2, 330, m, h / 2, 780); g.addColorStop(0, "rgba(120,78,28,0)"); g.addColorStop(1, "rgba(110,66,20,.6)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.strokeStyle = "#5b2a1c"; c.lineWidth = 7; c.strokeRect(36, 36, w - 72, h - 72); c.lineWidth = 2; c.strokeRect(50, 50, w - 100, h - 100);
+  c.textAlign = "center"; c.fillStyle = "#5b2018"; c.font = `150px ${polices.titres}`; c.fillText("Wishlist", m, 192, w - 130);
+  c.fillStyle = "#3a2712"; c.font = `46px ${polices.texte}`; c.fillText("Livres activement recherchés", m, 256, w - 140);
+  c.fillStyle = "#5b2a1c"; c.fillRect(110, 284, w - 220, 3);
+  const LC = 232, HC = 330, montres = souhaits.slice(0, 4), p = passage;
+  for (let i = 0; i < 4; i++) {
+    const l = montres[i], seul = montres.length % 2 && i === montres.length - 1;
+    if (!l && souhaits.length) break;
+    const x = (seul ? m : m + (i % 2 ? 160 : -160)) - LC / 2, y = 312 + Math.floor(i / 2) * 402;
+    if (!l) { // rien de noté : cadres à remplir
+      c.strokeStyle = "rgba(91,42,28,.6)"; c.lineWidth = 4; c.setLineDash([16, 12]); c.strokeRect(x, y, LC, HC); c.setLineDash([]);
+      c.fillStyle = "rgba(91,42,28,.55)"; c.font = `170px ${polices.titres}`; c.fillText("?", x + LC / 2, y + 222);
+      continue;
+    }
+    c.save(); c.shadowColor = "rgba(40,20,5,.6)"; c.shadowBlur = 14; c.shadowOffsetY = 6; c.fillStyle = "#000"; c.fillRect(x, y, LC, HC); c.restore();
+    dessineLivre(c, l, null, x, y, LC, HC);
+    c.textAlign = "center"; c.fillStyle = "#3a2712"; c.font = `34px ${polices.texte}`;
+    let t = l.titre; while (c.measureText(t).width > 300 && t.length > 4) t = t.replace(/…$/, "").slice(0, -1).trimEnd() + "…";
+    c.fillText(t, x + LC / 2, y + HC + 40);
+    if (l.couverture) image(l.couverture).then((img) => { if (img && p === passage) { dessineLivre(c, l, img, x, y, LC, HC); texAffiche.needsUpdate = true; reveiller(); } });
   }
-  if (n < souhaits.length) { c.fillStyle = "#674a22"; c.fillText(`et ${souhaits.length - n} autre${souhaits.length - n > 1 ? "s" : ""}`, w / 2, 925); }
-  texParchemin.needsUpdate = true;
+  c.restore();
+  const reste = souhaits.length - montres.length;
+  if (reste) { c.textAlign = "center"; c.fillStyle = "#5b2018"; c.font = `44px ${polices.titres}`; c.fillText(`et ${reste} autre${reste > 1 ? "s" : ""}`, m, 1126); }
+  texAffiche.needsUpdate = true;
 }
 
 /* ---------- Lumières ---------- */
@@ -501,7 +512,7 @@ const vueLiseuse = { oeil: V(), cible: V() }, vuePile = { oeil: V(), cible: V() 
 const fixes = [
   zone("liseuse", tableLiseuse, 0.44, 0.62, 0.2, 0, TY + 0.31, 0.02, vueLiseuse), zone("liseuse", tableLiseuse, 1.5, 0.12, 1.5, 0, TY - 0.03, 0, vueLiseuse),
   zone("pal", tablePile, 0.62, 0.55, 0.4, 0, TY + 0.27, 0, vuePile), zone("pal", tablePile, 1.5, 0.12, 1.5, 0, TY - 0.03, 0, vuePile),
-  zone("wishlist", chevalet, 0.86, 1.15, 0.2, 0, 0.97, 0, vueEnvies),
+  zone("wishlist", affiche, ...TA, 0.1, 0, 0, 0, vueEnvies),
 ];
 let but = accueil, tourne = 0;
 const oeil = V(), cible = V(), souris = new THREE.Vector2(), doux = new THREE.Vector2();
@@ -515,14 +526,14 @@ function taille() {
   const e = haut ? THREE.MathUtils.clamp(r * 1.18, 0.5, 0.86) : THREE.MathUtils.clamp(r * 0.62, 0.72, 0.92);
   const x = haut ? e * 0.86 : THREE.MathUtils.clamp(r * 0.66, 0.78, 1.25);
   for (const [t, c] of [[tableLiseuse, -1], [tablePile, 1]]) { t.scale.setScalar(e); t.position.set(c * x, 0, TZ + (haut ? 0.15 : 0)); t.rotation.y = -c * (haut ? 0.12 : 0.2); }
-  chevalet.position.set(0, 0, haut ? 0.7 : 1.05); chevalet.scale.setScalar(haut ? 0.82 : 0.86);
   tapis.position.set(0, 0, haut ? 1.75 : 1.65); tapis.scale.set(x + e * 1.2, 1, haut ? 1.65 : 1.75);
+  affiche.position.x = haut ? 1.76 : 1.87;
   accueil.oeil.set(0, haut ? 1.95 : 1.8, haut ? 5.3 : 4.9); accueil.cible.set(0, haut ? 1.02 : 1.27, 0);
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   for (const v of vues) v.oeil.copy(v.cible).addScaledVector(v.n, Math.max((v.H + 0.75) / 2 / tan, 1.36 / tan / r) + PB / 2);
   const pres = (v, o, y, dy, l, hh) => { v.cible.set(0, y, 0).applyMatrix4(o.matrixWorld); const d = Math.max(hh / tan, l / tan / r) * o.scale.x; v.oeil.set(0, 0, 1).applyQuaternion(o.quaternion).setY(0).normalize().multiplyScalar(d).add(v.cible); v.oeil.y += dy; };
-  for (const o of [tableLiseuse, tablePile, chevalet]) o.updateMatrixWorld();
-  pres(vueLiseuse, tableLiseuse, TY + 0.33, 0.1, 0.3, 0.36); pres(vuePile, tablePile, TY + 0.25, 0.22, 0.36, 0.42); pres(vueEnvies, chevalet, 0.97, 0.12, 0.5, 0.62);
+  for (const o of [tableLiseuse, tablePile, affiche]) o.updateMatrixWorld();
+  pres(vueLiseuse, tableLiseuse, TY + 0.33, 0.1, 0.3, 0.36); pres(vuePile, tablePile, TY + 0.25, 0.22, 0.36, 0.42); pres(vueEnvies, affiche, 0, 0, 0.72, 1.02);
   rendu.shadowMap.needsUpdate = true;
   reveiller();
 }
@@ -601,7 +612,7 @@ function image3d(t) {
 // Demande une image ; la boucle continue seule tant qu'on n'est pas en pause.
 function reveiller() { boucle ||= requestAnimationFrame(image3d); }
 
-const PLACES = [[-2.72, FOND + 0.3, 0], [2.72, FOND + 0.3, 0], [-L + 0.3, -1, Math.PI / 2], [L - 0.3, -1, -Math.PI / 2], [-L + 0.3, 1.85, Math.PI / 2], [L - 0.3, 1.85, -Math.PI / 2], [-L + 0.3, 4.7, Math.PI / 2], [L - 0.3, 4.7, -Math.PI / 2]];
+const PLACES = [[-2.72, FOND + 0.3, 0], [3.76, FOND + 0.3, 0], [-L + 0.3, -1, Math.PI / 2], [L - 0.3, -1, -Math.PI / 2], [-L + 0.3, 1.85, Math.PI / 2], [L - 0.3, 1.85, -Math.PI / 2], [-L + 0.3, 4.7, Math.PI / 2], [L - 0.3, 4.7, -Math.PI / 2]];
 let premiere = true;
 return {
   // `rayons` : [{ id, nom, livres }]. Renvoie le nombre de livres qui n'ont pas trouvé de place.
@@ -614,7 +625,7 @@ return {
     contenu.clear(); cliquables = []; vues = []; survole = choisi = null;
     const anciens = jetables; jetables = [];
     for (let i = 0; i < meubles; i++) bibliotheque(...PLACES[i], Array.from({ length: hauteur }, (_, j) => rangees[i * hauteur + j]), i);
-    dessineEcran(ebooks); dressePile(aLire); dessineParchemin(souhaits);
+    dessineEcran(ebooks); dressePile(aLire); dessineAffiche(souhaits);
     for (const x of anciens) x.dispose();
     for (const [c, t] of couvertures) if (t.userData.vu !== passage) { t.dispose(); couvertures.delete(c); }
     taille();
