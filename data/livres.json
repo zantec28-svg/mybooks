@@ -119,5 +119,21 @@
     "pal": 0,
     "notes": "",
     "ajoute": "2026-12-30T15:20:22.729Z"
+  },
+  {
+    "id": "2aa97bb9-e185-40a8-96a1-af59922ff6a5",
+    "titre": "L'Empire du Graal",
+    "auteurs": "Giacometti ravenne, Eric, Ravenne, Jacques",
+    "annee": "2017",
+    "editeur": "Pocket",
+    "isbn": "9782266273015",
+    "couverture": "https://covers.openlibrary.org/b/id/15594678-L.jpg",
+    "formats": [],
+    "etagere": "",
+    "lu": false,
+    "souhait": true,
+    "pal": 0,
+    "notes": "",
+    "ajoute": "2026-12-30T15:20:47.543Z"
   }
 ]
