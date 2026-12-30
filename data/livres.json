@@ -83,5 +83,23 @@
     "pal": 0,
     "notes": "",
     "ajoute": "2026-12-30T15:18:57.024Z"
+  },
+  {
+    "id": "56594918-4604-4f18-b9fa-f7af7351f6b5",
+    "titre": "La croix des assassins",
+    "auteurs": "Éric Giacometti",
+    "annee": "2009",
+    "editeur": "Éd. France loisirs",
+    "isbn": "9782298018707",
+    "couverture": "https://covers.openlibrary.org/b/id/10773750-L.jpg",
+    "formats": [
+      "livre"
+    ],
+    "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+    "lu": true,
+    "souhait": false,
+    "pal": 0,
+    "notes": "",
+    "ajoute": "2026-12-30T15:19:55.526Z"
   }
 ]
