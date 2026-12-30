@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { enregistrerLivre, gererEtagere, retirerLivre, verifierCode } from "./actions";
-import { Bibelots, BougiesFlottantes, Degrades, Fenetre as FenetreGothique, TableRonde } from "./Decor";
+import { pileALire, sousLaPile, surLaPile } from "@/lib/bibliotheque";
+import { Bibelots, BougiesFlottantes, Degrades, Fenetre as FenetreGothique, TableDeLecture, TableRonde } from "./Decor";
 import { charger, lireCodeBarres } from "./photo";
 
 // Code d'accès gardé dans ce navigateur (comme les vinyles). Le stockage peut
@@ -14,7 +15,7 @@ const stockage = {
   effacer: () => { try { localStorage.removeItem(CLE); } catch {} },
 };
 
-const VIDE = { titre: "", auteurs: "", annee: "", editeur: "", isbn: "", couverture: "", formats: ["livre"], etagere: "", lu: false, notes: "" };
+const VIDE = { titre: "", auteurs: "", annee: "", editeur: "", isbn: "", couverture: "", formats: ["livre"], etagere: "", lu: false, souhait: false, pal: 0, notes: "" };
 const FORMATS = [["livre", "Livre"], ["ebook", "Ebook"]];
 const nomFormats = (l) => FORMATS.filter(([f]) => l.formats.includes(f)).map(([, n]) => n).join(" + ");
 const sansAccent = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -55,7 +56,8 @@ function Fenetre({ titre, className, onFermer, children }) {
   );
 }
 
-function ChoixFormatsEtLu({ livre, onChange, disabled }) {
+// `bas` : place à donner au livre s'il entre dans la pile à lire (tout en dessous).
+function ChoixFormatsEtLu({ livre, bas, onChange, disabled }) {
   const basculer = (f) => onChange({ formats: livre.formats.includes(f) ? livre.formats.filter((x) => x !== f) : [...livre.formats, f] });
   return (
     <fieldset className="choix" disabled={disabled}>
@@ -63,7 +65,8 @@ function ChoixFormatsEtLu({ livre, onChange, disabled }) {
       {FORMATS.map(([f, nom]) => (
         <label key={f}><input type="checkbox" checked={livre.formats.includes(f)} onChange={() => basculer(f)} />{nom}</label>
       ))}
-      <label className="choix-lu"><input type="checkbox" checked={livre.lu} onChange={() => onChange({ lu: !livre.lu })} />Je l’ai lu</label>
+      <label className="choix-lu"><input type="checkbox" checked={livre.lu} onChange={() => onChange({ lu: !livre.lu, pal: 0 })} />Je l’ai lu</label>
+      {!livre.lu && <label><input type="checkbox" checked={Boolean(livre.pal)} onChange={() => onChange({ pal: livre.pal ? 0 : bas })} />Dans ma pile à lire</label>}
     </fieldset>
   );
 }
@@ -83,7 +86,7 @@ function ChoixEtagere({ valeur, etageres, disabled, onChange, nouvelle }) {
   );
 }
 
-function Fiche({ livre, etageres, canEdit, onEnregistrer, onModifier, onRetirer }) {
+function Fiche({ livre, bas, etageres, canEdit, onEnregistrer, onModifier, onRetirer }) {
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState("");
   async function lancer(fn) {
@@ -103,7 +106,14 @@ function Fiche({ livre, etageres, canEdit, onEnregistrer, onModifier, onRetirer 
         {livre.notes && <p>{livre.notes}</p>}
         {canEdit ? (
           <>
-            <ChoixFormatsEtLu livre={livre} disabled={enCours} onChange={(c) => lancer(() => onEnregistrer({ ...livre, ...c }))} />
+            {livre.souhait ? (
+              <fieldset className="choix" disabled={enCours}>
+                <legend>Dans ma wishlist. Ça y est, je l’ai en</legend>
+                {FORMATS.map(([f, nom]) => (
+                  <button key={f} type="button" className="btn" onClick={() => lancer(() => onEnregistrer({ ...livre, souhait: false, formats: [f] }))}>{nom}</button>
+                ))}
+              </fieldset>
+            ) : <ChoixFormatsEtLu livre={livre} bas={bas} disabled={enCours} onChange={(c) => lancer(() => onEnregistrer({ ...livre, ...c }))} />}
             {livre.formats.includes("livre") && (
               <ChoixEtagere valeur={livre.etagere} etageres={etageres} disabled={enCours} onChange={(etagere) => lancer(() => onEnregistrer({ ...livre, etagere }))} />
             )}
@@ -113,7 +123,7 @@ function Fiche({ livre, etageres, canEdit, onEnregistrer, onModifier, onRetirer 
             </div>
           </>
         ) : (
-          <p className="detail">{nomFormats(livre)} · {livre.lu ? "Lu" : "Pas encore lu"}</p>
+          <p className="detail">{livre.souhait ? "Dans ma wishlist" : `${nomFormats(livre)} · ${livre.lu ? "Lu" : livre.pal ? "Dans ma pile à lire" : "Pas encore lu"}`}</p>
         )}
         <p className={erreur ? "msg erreur" : "msg"} role="status">{erreur || (enCours ? "Enregistrement…" : "")}</p>
       </div>
@@ -122,8 +132,8 @@ function Fiche({ livre, etageres, canEdit, onEnregistrer, onModifier, onRetirer 
 }
 
 // `cible` : null pour un nouveau livre, sinon le livre à modifier.
-function Formulaire({ cible, etagere = "", code, data, etageres, onEnregistrer }) {
-  const [livre, setLivre] = useState(cible || { ...VIDE, etagere });
+function Formulaire({ cible, etagere = "", souhait = false, bas, code, data, etageres, onEnregistrer }) {
+  const [livre, setLivre] = useState(cible || { ...VIDE, etagere, souhait });
   const [nomEtagere, setNomEtagere] = useState("");
   const [q, setQ] = useState("");
   const [resultats, setResultats] = useState([]);
@@ -165,13 +175,13 @@ function Formulaire({ cible, etagere = "", code, data, etageres, onEnregistrer }
 
   function remplir(l) {
     const cle = (x) => sansAccent(`${x.titre}|${x.auteurs}`);
-    const deja = !cible && data.some((x) => (l.isbn && x.isbn === l.isbn) || cle(x) === cle(l));
+    const deja = !cible && data.find((x) => (l.isbn && x.isbn === l.isbn) || cle(x) === cle(l));
     setLivre((x) => ({ ...x, ...l, couverture: l.couverture || x.couverture }));
     setSaisie(true);
     setQ("");
     setResultats([]);
     // Après l'effet déclenché par setQ(""), qui efface le message
-    setTimeout(() => setEtat({ msg: deja ? "Attention : ce livre est déjà dans ta bibliothèque." : "", erreur: deja }));
+    setTimeout(() => setEtat({ msg: deja ? `Attention : ce livre est déjà dans ta ${deja.souhait ? "wishlist" : "bibliothèque"}.` : "", erreur: Boolean(deja) }));
   }
 
   async function scanner(e) {
@@ -212,10 +222,10 @@ function Formulaire({ cible, etagere = "", code, data, etageres, onEnregistrer }
     if (r.erreur) return setEtat({ msg: r.erreur, erreur: true });
     if (cible) return;
     // Prêt pour le livre suivant, en gardant le même format et la même étagère
-    setLivre({ ...VIDE, formats: livre.formats, etagere: r.livre.etagere });
+    setLivre({ ...VIDE, souhait: livre.souhait, formats: livre.formats, etagere: r.livre.etagere });
     setNomEtagere("");
     setSaisie(false);
-    setEtat({ msg: `« ${livre.titre} » est ${livre.formats.includes("livre") ? "sur l’étagère" : "dans la liseuse"}. Un autre ?` });
+    setEtat({ msg: `« ${livre.titre} » est ${livre.souhait ? "dans ta wishlist" : livre.formats.includes("livre") ? "sur l’étagère" : "dans la liseuse"}. Un autre ?` });
     champTitre.current?.focus();
   }
 
@@ -267,8 +277,12 @@ function Formulaire({ cible, etagere = "", code, data, etageres, onEnregistrer }
               <label className="large">Notes<input value={livre.notes} onChange={maj("notes")} /></label>
             </div>
           </div>
-          <ChoixFormatsEtLu livre={livre} disabled={enCours} onChange={(c) => setLivre({ ...livre, ...c })} />
-          {livre.formats.includes("livre") && (
+          <div className="segments possession" role="group" aria-label="Où va ce livre ?">
+            <button type="button" aria-pressed={!livre.souhait} disabled={enCours} onClick={() => setLivre({ ...livre, souhait: false, formats: livre.formats.length ? livre.formats : ["livre"] })}>Je l’ai</button>
+            <button type="button" aria-pressed={livre.souhait} disabled={enCours} onClick={() => setLivre({ ...livre, souhait: true })}>Je le voudrais</button>
+          </div>
+          {!livre.souhait && <ChoixFormatsEtLu livre={livre} bas={bas} disabled={enCours} onChange={(c) => setLivre({ ...livre, ...c })} />}
+          {!livre.souhait && livre.formats.includes("livre") && (
             <div className="rangement">
               <ChoixEtagere nouvelle valeur={livre.etagere} etageres={etageres} disabled={enCours} onChange={(x) => setLivre({ ...livre, etagere: x })} />
               {livre.etagere === NOUVELLE && (
@@ -279,10 +293,10 @@ function Formulaire({ cible, etagere = "", code, data, etageres, onEnregistrer }
             </div>
           )}
           <div className="actions">
-            <button type="submit" className="btn primary" disabled={enCours || !livre.formats.length}>
-              {enCours ? "Enregistrement…" : cible ? "Enregistrer" : livre.formats.includes("livre") ? "Ranger sur l’étagère" : "Mettre dans la liseuse"}
+            <button type="submit" className="btn primary" disabled={enCours || (!livre.souhait && !livre.formats.length)}>
+              {enCours ? "Enregistrement…" : cible ? "Enregistrer" : livre.souhait ? "Ajouter à ma wishlist" : livre.formats.includes("livre") ? "Ranger sur l’étagère" : "Mettre dans la liseuse"}
             </button>
-            {!livre.formats.length && <span className="msg erreur">Coche au moins un format.</span>}
+            {!livre.souhait && !livre.formats.length && <span className="msg erreur">Coche au moins un format.</span>}
           </div>
         </form>
       )}
@@ -345,6 +359,78 @@ function FiltreLecture({ valeur, onChange }) {
   );
 }
 
+function Vignettes({ livres, onOuvrir }) {
+  return (
+    <ul className="vignettes">
+      {livres.map((l) => (
+        <li key={l.id}>
+          <button type="button" onClick={() => onOuvrir(l)}>
+            <Couverture key={l.couverture} livre={l} />
+            {l.lu && <span className="lu"><Coche /><span className="cache">Lu</span></span>}
+            <b>{l.titre}</b>
+            <small>{l.auteurs}</small>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Wishlist({ souhaits, canEdit, onOuvrir, onAjouter }) {
+  return (
+    <>
+      <h2>Ma wishlist</h2>
+      {canEdit && <button type="button" className="btn primary" onClick={onAjouter}>Ajouter une envie</button>}
+      {souhaits.length ? <Vignettes livres={souhaits} onOuvrir={onOuvrir} /> : <p className="msg">Aucune envie notée pour l’instant.</p>}
+    </>
+  );
+}
+
+// La pile à lire, dans l'ordre : le premier est le prochain livre à ouvrir.
+function PileALire({ pile, candidats, canEdit, onChange, onOuvrir }) {
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState("");
+  async function changer(livre, c) {
+    setEnCours(true);
+    setErreur("");
+    const r = await onChange({ ...livre, ...c }).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    setEnCours(false);
+    if (r.erreur) setErreur(r.erreur);
+  }
+  return (
+    <>
+      <h2>Ma pile à lire</h2>
+      {canEdit && candidats.length > 0 && (
+        <label className="choix-etagere">Ajouter un livre à la pile
+          <select value="" disabled={enCours} onChange={(e) => changer(candidats.find((l) => l.id === e.target.value), { pal: sousLaPile(pile) })}>
+            <option value="" disabled>Choisir dans ma bibliothèque…</option>
+            {candidats.map((l) => <option key={l.id} value={l.id}>{l.titre}{l.auteurs && ` – ${l.auteurs}`}</option>)}
+          </select>
+        </label>
+      )}
+      <ol className="liste-pal">
+        {pile.map((l, i) => (
+          <li key={l.id}>
+            <button type="button" className="titre-pal" onClick={() => onOuvrir(l)}>
+              <Couverture key={l.couverture} livre={l} />
+              <span>{i === 0 && <small>Prochaine lecture</small>}<b>{l.titre}</b>{l.auteurs}</span>
+            </button>
+            {canEdit && (
+              <span className="actions">
+                {i > 0 && <button type="button" className="btn" disabled={enCours} onClick={() => changer(l, { pal: surLaPile(pile) })}>En premier</button>}
+                <button type="button" className="btn" disabled={enCours} onClick={() => changer(l, { lu: true, pal: 0 })}>Je l’ai lu</button>
+                <button type="button" className="btn" disabled={enCours} onClick={() => changer(l, { pal: 0 })}>Enlever</button>
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+      {!pile.length && <p className="msg">La pile est vide.{canEdit && !candidats.length ? " Ajoute d’abord des livres pas encore lus à ta bibliothèque." : ""}</p>}
+      <p className={erreur ? "msg erreur" : "msg"} role="status">{erreur || (enCours ? "Enregistrement…" : "")}</p>
+    </>
+  );
+}
+
 // Contenu de la liseuse : la liste de tous les ebooks.
 function ListeEbooks({ ebooks, recherche, onOuvrir }) {
   const [q, setQ] = useState(recherche);
@@ -359,18 +445,7 @@ function ListeEbooks({ ebooks, recherche, onOuvrir }) {
           <FiltreLecture valeur={lecture} onChange={setLecture} />
         </div>
       )}
-      <ul className="ebooks">
-        {liste.map((l) => (
-          <li key={l.id}>
-            <button type="button" onClick={() => onOuvrir(l)}>
-              <Couverture key={l.couverture} livre={l} />
-              {l.lu && <span className="lu"><Coche /><span className="cache">Lu</span></span>}
-              <b>{l.titre}</b>
-              <small>{l.auteurs}</small>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <Vignettes livres={liste} onOuvrir={onOuvrir} />
       {!liste.length && <p className="msg">{ebooks.length ? "Aucun ebook ne correspond." : "La liseuse est vide pour l’instant."}</p>}
     </>
   );
@@ -413,7 +488,7 @@ const A_RANGER = { id: "", nom: "À ranger" };
 export default function Livres({ data: initial, etageres: etageresInitiales }) {
   const [data, setData] = useState(initial);
   const [etageres, setEtageres] = useState(etageresInitiales);
-  // null, ou { mode: "fiche" | "modif" | "nouveau" | "liseuse" | "etagere", id, etagere, retour }
+  // null, ou { mode: "fiche" | "modif" | "nouveau" | "liseuse" | "pal" | "wishlist" | "etagere", id, etagere, souhait, retour }
   const [ouvert, setOuvert] = useState(null);
   const [lecture, setLecture] = useState("tous");
   const [tri, setTri] = useState("parution");
@@ -483,19 +558,34 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
     if (r.erreur) { setData(avant); setMsg(r.erreur); }
   }
 
+  // Livre glissé sur la table de lecture
+  async function empiler(id) {
+    const livre = data.find((l) => l.id === id);
+    if (!livre) return;
+    if (livre.pal) return setMsg(`« ${livre.titre} » est déjà dans la pile.`);
+    if (livre.lu) return setMsg(`« ${livre.titre} » est déjà lu.`);
+    setMsg("Enregistrement…");
+    const r = await enregistrer({ ...livre, pal: bas }).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    if (r.erreur) setMsg(r.erreur);
+  }
+
   async function retirer(livre) {
-    if (!confirm(`Retirer « ${livre.titre} » de ta bibliothèque ?`)) return {};
+    if (!confirm(`Retirer « ${livre.titre} » de ta ${livre.souhait ? "wishlist" : "bibliothèque"} ?`)) return {};
     const r = await retirerLivre(livre.id, code);
     if (r.ok) {
       setOuvert(null);
       setData(r.data);
-      setMsg(`« ${livre.titre} » retiré de la bibliothèque.`);
+      setMsg(`« ${livre.titre} » retiré.`);
     }
     return r;
   }
 
   const filtre = Boolean(q.trim()) || lecture !== "tous";
-  const visibles = data.filter((l) => LECTURE[lecture][1](l) && contient(l, q)).sort(TRIS[tri][1]);
+  const possedes = data.filter((l) => !l.souhait);
+  const souhaits = data.filter((l) => l.souhait && contient(l, q)).sort(TRIS.ajout[1]);
+  const pile = pileALire(data);
+  const bas = sousLaPile(data);
+  const visibles = possedes.filter((l) => LECTURE[lecture][1](l) && contient(l, q)).sort(TRIS[tri][1]);
   const papier = visibles.filter((l) => l.formats.includes("livre"));
   const ebooks = data.filter((l) => l.formats.includes("ebook"));
   const ebooksTrouves = visibles.filter((l) => l.formats.includes("ebook")).length;
@@ -513,7 +603,7 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
     m.haut += Math.max(1, Math.ceil((r.livres.length + (canEdit ? 1 : 0)) / 4)) + 0.3;
   }
 
-  const lus = data.filter((l) => l.lu).length;
+  const lus = possedes.filter((l) => l.lu).length;
   const livreOuvert = ouvert?.id && data.find((l) => l.id === ouvert.id);
   const etagereOuverte = ouvert?.mode === "etagere" && etageres.find((e) => e.id === ouvert.etagere);
   const fermer = () => setOuvert(null);
@@ -537,7 +627,7 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
       <BougiesFlottantes />
       <header>
         <h1>Mes livres</h1>
-        <p>{data.length ? `${pluriel(data.length, "titre")}, ${pluriel(lus, "lu")}, ${data.length - lus} à lire` : "Livres et ebooks"}</p>
+        <p>{possedes.length ? `${pluriel(possedes.length, "titre")}, ${pluriel(lus, "lu")}, ${possedes.length - lus} à lire` : "Livres et ebooks"}</p>
         <div className="barre">
           <div className="outils">
             <input type="search" placeholder="Un titre, un auteur…" aria-label="Rechercher dans la bibliothèque" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -564,21 +654,40 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
             )}
           </div>
         </div>
-        <p className="msg-global" role="status">{msg || (filtre && !visibles.length ? "Aucun livre ne correspond." : "")}</p>
+        <p className="msg-global" role="status">{msg || (filtre && !visibles.length && !(q.trim() && souhaits.length) ? "Aucun livre ne correspond." : "")}</p>
       </header>
 
       <main className="salle">
         {meuble(meubles[0], "gauche")}
         <div className="alcove">
-          <FenetreGothique />
-          <button type="button" className="table" aria-label={`Ouvrir la liseuse : ${pluriel(ebooks.length, "ebook")}`} onClick={() => setOuvert({ mode: "liseuse" })}>
-            <TableRonde />
-            <span className="ecran">
-              {miniatures.map((l) => <Couverture key={l.id + l.couverture} livre={l} />)}
-              {Array.from({ length: 9 - miniatures.length }, (_, i) => <span key={i} className="libre-mini" />)}
-            </span>
-            <span className="cartel">{filtre ? `${pluriel(ebooksTrouves, "ebook")} trouvé${ebooksTrouves > 1 ? "s" : ""}` : pluriel(ebooks.length, "ebook")}</span>
-          </button>
+          <div className="mur">
+            <FenetreGothique />
+            <button type="button" className="parchemin" aria-label={`Ouvrir la wishlist : ${pluriel(souhaits.length, "livre")}`} onClick={() => setOuvert({ mode: "wishlist" })}>
+              <b>Wishlist</b>
+              {souhaits.slice(0, 4).map((l) => <span key={l.id}>{l.titre}</span>)}
+              {!souhaits.length && <i>{q.trim() ? "Rien trouvé ici" : "Les livres dont j’ai envie"}</i>}
+              {souhaits.length > 4 && <i>et {pluriel(souhaits.length - 4, "autre")}</i>}
+            </button>
+          </div>
+          <div className="tables">
+            <button type="button" className="table" aria-label={`Ouvrir la liseuse : ${pluriel(ebooks.length, "ebook")}`} onClick={() => setOuvert({ mode: "liseuse" })}>
+              <TableRonde />
+              <span className="ecran">
+                {miniatures.map((l) => <Couverture key={l.id + l.couverture} livre={l} />)}
+                {Array.from({ length: 9 - miniatures.length }, (_, i) => <span key={i} className="libre-mini" />)}
+              </span>
+              <span className="cartel">{filtre ? `${pluriel(ebooksTrouves, "ebook")} trouvé${ebooksTrouves > 1 ? "s" : ""}` : pluriel(ebooks.length, "ebook")}</span>
+            </button>
+            <button type="button" className="table pal" aria-label={`Ouvrir la pile à lire : ${pluriel(pile.length, "livre")}`} onClick={() => setOuvert({ mode: "pal" })}
+              onDragOver={canEdit ? (e) => e.preventDefault() : undefined} onDrop={canEdit ? (e) => { e.preventDefault(); empiler(e.dataTransfer.getData("text/plain")); } : undefined}>
+              <TableDeLecture />
+              <span className="pile">
+                {pile.length > 6 && <i>+ {pile.length - 6}</i>}
+                {pile.slice(0, 6).map((l) => <span key={l.id} className={`dos r${hasard(l.titre) % 5}`} style={{ "--decale": `${hasard(l.id) % 9 - 4}%` }}>{l.titre}</span>)}
+              </span>
+              <span className="cartel">Pile à lire</span>
+            </button>
+          </div>
         </div>
         {meuble(meubles[1], "droite")}
       </main>
@@ -586,12 +695,24 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
 
       {ouvert?.mode === "nouveau" && (
         <Fenetre titre="Ajouter un livre" onFermer={fermer}>
-          <Formulaire cible={null} etagere={ouvert.etagere} code={code} data={data} etageres={etageres} onEnregistrer={enregistrer} />
+          <Formulaire cible={null} etagere={ouvert.etagere} souhait={ouvert.souhait} bas={bas} code={code} data={data} etageres={etageres} onEnregistrer={enregistrer} />
         </Fenetre>
       )}
       {ouvert?.mode === "liseuse" && (
         <Fenetre titre="Mes ebooks" className="liseuse" onFermer={fermer}>
           <ListeEbooks ebooks={ebooks} recherche={q} onOuvrir={(l) => setOuvert({ mode: "fiche", id: l.id, retour: "liseuse" })} />
+        </Fenetre>
+      )}
+      {ouvert?.mode === "wishlist" && (
+        <Fenetre titre="Ma wishlist" onFermer={fermer}>
+          <Wishlist souhaits={souhaits} canEdit={canEdit} onOuvrir={(l) => setOuvert({ mode: "fiche", id: l.id, retour: "wishlist" })}
+            onAjouter={() => { setMsg(""); setOuvert({ mode: "nouveau", souhait: true }); }} />
+        </Fenetre>
+      )}
+      {ouvert?.mode === "pal" && (
+        <Fenetre titre="Ma pile à lire" onFermer={fermer}>
+          <PileALire pile={pile} candidats={possedes.filter((l) => !l.lu && !l.pal).sort(TRIS.titre[1])} canEdit={canEdit}
+            onChange={enregistrer} onOuvrir={(l) => setOuvert({ mode: "fiche", id: l.id, retour: "pal" })} />
         </Fenetre>
       )}
       {ouvert?.mode === "etagere" && (etagereOuverte || !ouvert.etagere) && (
@@ -604,8 +725,8 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
       {livreOuvert && (
         <Fenetre key={livreOuvert.id} titre={livreOuvert.titre} onFermer={() => setOuvert(ouvert.retour ? { mode: ouvert.retour } : null)}>
           {ouvert.mode === "modif"
-            ? <Formulaire cible={livreOuvert} code={code} data={data} etageres={etageres} onEnregistrer={enregistrer} />
-            : <Fiche livre={livreOuvert} etageres={etageres} canEdit={canEdit} onEnregistrer={enregistrer}
+            ? <Formulaire cible={livreOuvert} bas={bas} code={code} data={data} etageres={etageres} onEnregistrer={enregistrer} />
+            : <Fiche livre={livreOuvert} bas={bas} etageres={etageres} canEdit={canEdit} onEnregistrer={enregistrer}
                 onModifier={() => setOuvert({ ...ouvert, mode: "modif" })} onRetirer={() => retirer(livreOuvert)} />}
         </Fenetre>
       )}

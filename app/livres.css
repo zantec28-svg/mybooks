@@ -72,7 +72,7 @@ input::placeholder { color: var(--doux); opacity: .85; }
 }
 
 /* ---- La salle : un meuble, l'alcôve, un meuble ---- */
-.salle { z-index: 0; flex: 1; width: 100%; max-width: 1760px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 25vw, 390px) minmax(0, 1fr); gap: 0 14px; }
+.salle { z-index: 0; flex: 1; width: 100%; max-width: 1760px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(330px, 34vw, 580px) minmax(0, 1fr); gap: 0 14px; }
 .meuble { display: flex; flex-direction: column; filter: drop-shadow(0 0 26px rgb(0 0 0 / .6)); }
 .couronne { /* frise d'ogives sculptées */
   height: 74px; margin: 0 -8px; background: no-repeat bottom / 100% 14px linear-gradient(var(--bois-clair), var(--bois-sombre)),
@@ -138,11 +138,13 @@ input::placeholder { color: var(--doux); opacity: .85; }
 
 /* ---- Alcôve : la fenêtre et la table suivent le défilement ---- */
 .alcove {
-  position: sticky; top: 0; align-self: start; height: min(100vh, 800px); min-height: 600px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 16px 0 14px;
+  position: sticky; top: 0; align-self: start; height: min(100vh, 660px); min-height: 560px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 16px 0 14px;
   background: radial-gradient(ellipse 60% 40% at 50% 66%, rgb(255 190 90 / .28), transparent), linear-gradient(to bottom, transparent 78%, rgb(0 0 0 / .4) 78%, #3b2413 78.5%, #22130a);
 }
-.vitrail { flex: 0 1 330px; min-height: 0; max-width: 78%; filter: drop-shadow(0 0 28px rgb(120 160 230 / .35)); }
-.table { position: relative; flex: none; width: min(100%, 350px); padding: 0; border: 0; background: none; cursor: pointer; }
+.vitrail { height: 100%; min-width: 0; max-width: 56%; filter: drop-shadow(0 0 28px rgb(120 160 230 / .35)); }
+.mur { flex: 0 1 330px; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: center; gap: 5%; }
+.tables { flex: none; width: 100%; display: flex; }
+.table { container-type: inline-size; position: relative; flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .table > svg { display: block; width: 100%; }
 .ecran { position: absolute; left: 38.1%; top: 7.9%; width: 23.8%; height: 33.3%; overflow: hidden; box-shadow: 0 0 34px 6px rgb(255 226 160 / .45); transition: box-shadow .2s; }
 .ecran { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 4px; padding: 5px; background: #f1efe8; }
@@ -152,7 +154,20 @@ input::placeholder { color: var(--doux); opacity: .85; }
 .ecran .reliure > * { display: none; } /* illisible à cette taille */
 .libre-mini { background: #dcd9cf; }
 .table:hover .ecran { box-shadow: 0 0 50px 14px rgb(255 226 160 / .7); }
-.cartel { position: absolute; left: 50%; top: 58.5%; transform: translateX(-50%); padding: 2px 16px 4px; font-family: var(--font-titres); font-size: 1.15rem; white-space: nowrap; color: #2a1804; background: linear-gradient(160deg, #f0d798, #c39a48 55%, #dcb869); border-radius: 3px; box-shadow: inset 0 0 0 1px #f8e7b8, 0 2px 4px rgb(0 0 0 / .6); }
+.cartel { position: absolute; left: 50%; top: 58.5%; transform: translateX(-50%); padding: 2px 16px 4px; font-family: var(--font-titres); font-size: clamp(.92rem, 7cqi, 1.15rem); white-space: nowrap; color: #2a1804; background: linear-gradient(160deg, #f0d798, #c39a48 55%, #dcb869); border-radius: 3px; box-shadow: inset 0 0 0 1px #f8e7b8, 0 2px 4px rgb(0 0 0 / .6); }
+/* Pile à lire : les livres sont couchés, le prochain au sommet */
+.pile { position: absolute; left: 20%; right: 20%; bottom: 44.5%; display: flex; flex-direction: column; font-size: max(5.4cqi, 9.5px); line-height: 1; filter: drop-shadow(0 4px 5px rgb(0 0 0 / .5)); transition: filter .2s; }
+.table.pal:hover .pile { filter: drop-shadow(0 0 14px rgb(255 206 120 / .7)); }
+.dos { position: relative; left: var(--decale); padding: .32em .8em .38em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; color: #f7ecd2; border-radius: 2px 1px 1px 2px; background: linear-gradient(rgb(255 255 255 / .2), transparent 30%, rgb(0 0 0 / .3)), linear-gradient(90deg, transparent 4%, #d3ad5c 4% 5%, transparent 5% 95%, #d3ad5c 95% 96%, transparent 96%), var(--cuir); box-shadow: 0 1px 0 #1c0e05; }
+.pile i { align-self: center; margin-bottom: 3px; font-style: normal; color: #ffe2a0; }
+/* Wishlist : un parchemin cloué au mur */
+.parchemin { flex: 0 1 190px; min-width: 0; min-height: 200px; max-height: 100%; padding: 26px 14px 18px; display: flex; flex-direction: column; gap: 7px; overflow: hidden; border: 0; cursor: pointer; text-align: center; line-height: 1.15; color: #3a2712; transform: rotate(1.6deg); transition: transform .18s ease-out, filter .18s;
+  background: radial-gradient(circle at 50% 11px, #f6dd9a 2px, #7a5a22 5px, transparent 5.5px), radial-gradient(ellipse at center, transparent 45%, rgb(120 78 28 / .42)), #e6d3a6;
+  clip-path: polygon(0 1%, 22% 0, 48% 1.5%, 76% 0, 100% 1%, 98.5% 26%, 100% 52%, 98% 78%, 100% 99%, 73% 100%, 46% 98.5%, 20% 100%, 1% 99%, 2% 72%, 0 48%, 1.5% 22%); }
+.parchemin:hover { transform: none; filter: brightness(1.08); }
+.parchemin b { font: 400 1.35rem/1.1 var(--font-titres); }
+.parchemin span { padding-top: 6px; border-top: 1px solid rgb(122 90 34 / .4); font-size: .95rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: none; }
+.parchemin i { font-size: .92rem; color: #674a22; }
 .sol { height: 64px; background: linear-gradient(#0009, transparent 60%), repeating-linear-gradient(90deg, #2b190d 0 118px, #1a0e06 118px 121px), #2b190d; border-top: 5px solid var(--bois-clair); }
 
 /* ---- Fenêtres de dialogue : parchemin ---- */
@@ -214,6 +229,19 @@ input[type=checkbox] { width: 19px; height: 19px; margin: 0; accent-color: var(-
 .large { grid-column: 1 / -1; }
 
 
+.possession { width: fit-content; margin-top: 16px; background: var(--bg); border-color: var(--line); }
+.possession button[aria-pressed=true] { background: var(--accent); color: #fff4dd; }
+.liste-pal { list-style: none; margin: 14px 0 0; padding: 0; }
+.liste-pal li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.titre-pal { flex: 1 1 230px; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.titre-pal .couv { flex: 0 0 48px; width: 48px; height: 72px; border-radius: 2px; }
+.titre-pal .reliure { padding: 7px 5px; font-size: 0; }
+.titre-pal .reliure b { font-size: .5rem; }
+.titre-pal > span:last-child { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.titre-pal small { color: var(--accent); }
+.titre-pal:hover > span > b { text-decoration: underline; text-underline-offset: 3px; }
+.liste-pal .actions { margin: 0; }
+
 /* ---- La liseuse ouverte ---- */
 dialog.liseuse { --bg: #fbfaf6; --line: #b9b6ad; --muted: #56544e; --accent: #1f1f1f; --encre: #1b1b1b; width: min(520px, calc(100vw - 20px)); border: 18px solid #17191d; border-bottom-width: 50px; border-radius: 20px; background: #f1efe8; box-shadow: 0 0 0 1px #565b66, 0 0 90px rgb(255 226 160 / .35); }
 .liseuse .fenetre { min-height: min(560px, 70vh); }
@@ -221,17 +249,17 @@ dialog.liseuse { --bg: #fbfaf6; --line: #b9b6ad; --muted: #56544e; --accent: #1f
 .liseuse-outils input { flex: 1 1 150px; }
 .liseuse .segments { background: var(--bg); border-color: var(--line); }
 .liseuse .segments button[aria-pressed=true] { background: #1f1f1f; color: #fff; }
-.ebooks { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--mini, 92px), 1fr)); gap: 20px 14px; }
-.ebooks button { position: relative; width: 100%; display: flex; flex-direction: column; padding: 0; border: 0; background: none; text-align: left; line-height: 1.2; cursor: pointer; }
-.ebooks .couv { width: 100%; aspect-ratio: 2 / 3; border-radius: 2px; box-shadow: 0 2px 6px rgb(0 0 0 / .4); transition: transform .16s ease-out; }
-.ebooks button:hover .couv { transform: translateY(-3px); }
-.ebooks .reliure { padding-top: 30px; }
-.ebooks .reliure span { display: none; } /* l'auteur est écrit dessous */
-.ebooks button > b { margin-top: 8px; font-size: .95rem; }
-.ebooks button > b, .ebooks small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
-.ebooks small { margin-top: 2px; color: var(--muted); font-size: .88rem; -webkit-line-clamp: 2; }
-.ebooks .lu { right: 6px; top: -5px; width: 20px; height: 30px; padding: 5px 3px 0; }
-.ebooks .lu svg { width: 14px; }
+.vignettes { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--mini, 92px), 1fr)); gap: 20px 14px; }
+.vignettes button { position: relative; width: 100%; display: flex; flex-direction: column; padding: 0; border: 0; background: none; text-align: left; line-height: 1.2; cursor: pointer; }
+.vignettes .couv { width: 100%; aspect-ratio: 2 / 3; border-radius: 2px; box-shadow: 0 2px 6px rgb(0 0 0 / .4); transition: transform .16s ease-out; }
+.vignettes button:hover .couv { transform: translateY(-3px); }
+.vignettes .reliure { padding-top: 30px; }
+.vignettes .reliure span { display: none; } /* l'auteur est écrit dessous */
+.vignettes button > b { margin-top: 8px; font-size: .95rem; }
+.vignettes button > b, .vignettes small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.vignettes small { margin-top: 2px; color: var(--muted); font-size: .88rem; -webkit-line-clamp: 2; }
+.vignettes .lu { right: 6px; top: -5px; width: 20px; height: 30px; padding: 5px 3px 0; }
+.vignettes .lu svg { width: 14px; }
 .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ---- Une seule colonne : l'alcôve d'abord, puis les étagères dans l'ordre ---- */
@@ -242,8 +270,8 @@ dialog.liseuse { --bg: #fbfaf6; --line: #b9b6ad; --muted: #56544e; --accent: #1f
   .salle { display: flex; flex-direction: column; gap: 0; padding: 0 10px; }
   .meuble { display: contents; }
   .alcove { position: relative; order: -2; align-self: stretch; height: auto; min-height: 0; padding-bottom: 20px; }
-  .vitrail { height: 190px; flex: none; margin-bottom: -34px; }
-  .table { width: min(78%, 310px); }
+  .mur { flex: none; height: 220px; margin-bottom: 6px; }
+  .tables { max-width: 640px; }
   .couronne { margin: 0 -4px; }
   .droite .couronne, .gauche .libre { display: none; }
   .libre { flex: none; height: var(--rang); }
@@ -268,4 +296,4 @@ dialog.liseuse { --bg: #fbfaf6; --line: #b9b6ad; --muted: #56544e; --accent: #1f
   .photo .couv { width: 104px; }
   dialog.liseuse { --mini: 76px; border-width: 11px 11px 40px; }
 }
-@media (prefers-reduced-motion: reduce) { .tome, .ecran, .ebooks .couv { transition: none; } .bougies svg, .flamme { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tome, .ecran, .parchemin, .pile, .vignettes .couv { transition: none; } .bougies svg, .flamme { animation: none; } }
