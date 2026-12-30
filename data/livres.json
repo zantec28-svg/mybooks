@@ -235,5 +235,23 @@
     "notes": "",
     "ajoute": "2026-12-30T15:43:58.823Z",
     "place": 6
+  },
+  {
+    "id": "59d1e62d-6ac9-44bc-963f-6a76e168c626",
+    "titre": "Steve Jobs",
+    "auteurs": "Walter Isaacson",
+    "annee": "2011",
+    "editeur": "Librairie générale française",
+    "isbn": "9782253168522",
+    "couverture": "https://covers.openlibrary.org/b/id/10406939-L.jpg",
+    "formats": [
+      "ebook"
+    ],
+    "etagere": "",
+    "lu": false,
+    "souhait": false,
+    "pal": 0,
+    "notes": "",
+    "ajoute": "2026-12-30T15:51:16.644Z"
   }
 ]
