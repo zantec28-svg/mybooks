@@ -1,4 +1,5 @@
 import "./livres.css";
+import { lireEtageres } from "@/lib/etageres";
 import { lireLivres } from "@/lib/livres";
 import Livres from "./Livres";
 
@@ -6,5 +7,6 @@ import Livres from "./Livres";
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  return <Livres data={await lireLivres()} />;
+  const [livres, etageres] = await Promise.all([lireLivres(), lireEtageres()]);
+  return <Livres data={livres} etageres={etageres} />;
 }
