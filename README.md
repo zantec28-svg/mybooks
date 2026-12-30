@@ -16,6 +16,7 @@ Variables d’environnement (Vercel → Settings → Environment Variables) :
 
 - `DATABASE_URL` : base Neon des comptes et des bibliothèques (ajoutée par l'intégration Neon : Vercel → Storage).
 - `RESEND_API_KEY` : envoi des e-mails « mot de passe oublié » (resend.com, domaine `pauwels.ovh` à valider).
+- `NOTIF_EMAIL` : facultatif, adresse prévenue à chaque nouveau compte (20 e-mails par jour au plus, sans l'adresse de la personne).
 - Facultatif : `CONTACT_EMAIL` (affiché sur la page Confidentialité), `EMAIL_EXPEDITEUR`, `SITE_URL`.
 - `GOOGLE_BOOKS_KEY` : clé Google Books gratuite (console.cloud.google.com → activer « Books API » →
   Identifiants → Clé API). Fortement conseillée : sans elle, Google ne répond presque jamais et il manque des couvertures.

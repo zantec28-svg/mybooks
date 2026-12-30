@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import { modifierBiblio } from "@/lib/biblio-bd";
 import * as comptes from "@/lib/comptes";
-import { courrielConfigure, envoyerOubli } from "@/lib/courriel";
+import { courrielConfigure, envoyerNotif, envoyerOubli, notifConfiguree } from "@/lib/courriel";
 import { enregistrerDans, etagereDans, importerDans, rangerDans, retirerDe } from "@/lib/fichier";
 
 const texte = (v, max = 200) => String(v ?? "").trim().slice(0, max);
@@ -43,7 +43,15 @@ export async function importer(livres) {
 
 // ---- Compte
 export async function creerCompte(email, mdp) {
-  return repondre(() => comptes.creerCompte(email, mdp));
+  return repondre(async () => {
+    await comptes.creerCompte(email, mdp);
+    if (notifConfiguree()) after(() => notifier().catch((e) => console.error("Notification :", e.message)));
+  });
+}
+// 20 par jour au plus : le quota gratuit d'e-mails doit rester aux mots de passe oubliés.
+async function notifier() {
+  await comptes.limiter("notification", 20, 1440);
+  await envoyerNotif(await comptes.compterComptes());
 }
 export async function connecter(email, mdp) {
   return repondre(() => comptes.connecter(email, mdp));
