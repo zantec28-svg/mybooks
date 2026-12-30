@@ -101,5 +101,23 @@
     "pal": 0,
     "notes": "",
     "ajoute": "2026-12-30T15:19:55.526Z"
+  },
+  {
+    "id": "2ee8e330-3967-4260-b5a6-4c581add68c0",
+    "titre": "Apocalypse",
+    "auteurs": "Éric Giacometti",
+    "annee": "2009",
+    "editeur": "Fleuve Noir",
+    "isbn": "9782265087354",
+    "couverture": "https://covers.openlibrary.org/b/id/11414631-L.jpg",
+    "formats": [
+      "livre"
+    ],
+    "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+    "lu": false,
+    "souhait": false,
+    "pal": 0,
+    "notes": "",
+    "ajoute": "2026-12-30T15:20:22.729Z"
   }
 ]
