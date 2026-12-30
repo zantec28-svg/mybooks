@@ -37,8 +37,9 @@ sur Vercel. Même modèle que le dépôt `vinyles`. Répondre à l'utilisateur e
   Sans `DATABASE_URL` et sur les aperçus Vercel : l'exemple seulement, pas de comptes.
 - `lib/csv.js` : export et import CSV (« Mon compte »), lus dans le navigateur ; `importerDans` (`lib/fichier.js`) contrôle
   et ajoute sur le serveur, sans doublon ni remplacement.
-- `app/export/route.js` : CSV du seul compte `SAUVEGARDE_EMAIL`, protégé par `SAUVEGARDE_CLE`. `outils/export-drive.gs` :
-  script Google Apps Script qui le copie chaque mois sur le Drive du propriétaire (dépend de l'adresse et des 2 premières colonnes).
+- Sauvegarde de toute l'app : `app/sauvegarde/route.js` (fichier chiffré par `lib/chiffre.mjs`, protégé par
+  `SAUVEGARDE_CLE`), copié chaque mois sur le Drive du propriétaire par `outils/sauvegarde-drive.gs` (3 copies gardées).
+  Lire ou restaurer : `outils/restaurer.mjs`, avec `SAUVEGARDE_MDP`. Une nouvelle table ou colonne est à y ajouter.
 - `lib/fichier.js` : opérations sur une bibliothèque `{ livres, etageres }` (base et version Drive).
 
 ## Version partagée (`/partage`)

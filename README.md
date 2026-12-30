@@ -17,7 +17,8 @@ Variables d’environnement (Vercel → Settings → Environment Variables) :
 - `DATABASE_URL` : base Neon des comptes et des bibliothèques (ajoutée par l'intégration Neon : Vercel → Storage).
 - `RESEND_API_KEY` : envoi des e-mails « mot de passe oublié » (resend.com, domaine `pauwels.ovh` à valider).
 - `NOTIF_EMAIL` : facultatif, adresse prévenue à chaque nouveau compte (20 e-mails par jour au plus, sans l'adresse de la personne).
-- `SAUVEGARDE_CLE` (24 caractères ou plus, au hasard) et `SAUVEGARDE_EMAIL` : facultatif, copie mensuelle de ce compte sur Google Drive (`outils/export-drive.gs`).
+- `SAUVEGARDE_CLE` et `SAUVEGARDE_MDP` (différents, au hasard, 24 caractères ou plus) : sauvegarde mensuelle chiffrée de toute l'app
+  sur Google Drive (`outils/sauvegarde-drive.gs`). Sans `SAUVEGARDE_MDP`, une sauvegarde est illisible : le garder aussi hors de Vercel.
 - Facultatif : `CONTACT_EMAIL` (affiché sur la page Confidentialité), `EMAIL_EXPEDITEUR`, `SITE_URL`.
 - `GOOGLE_BOOKS_KEY` : clé Google Books gratuite (console.cloud.google.com → activer « Books API » →
   Identifiants → Clé API). Fortement conseillée : sans elle, Google ne répond presque jamais et il manque des couvertures.

@@ -16,11 +16,12 @@ export default function Page() {
         <p>Contre les abus, une empreinte de ton adresse IP est gardée environ un jour.</p>
         <h3>Qui y a accès</h3>
         <p>Les autres utilisateurs ne voient pas ta bibliothèque. Marc Pauwels gère la base de données et peut techniquement y accéder. Les données sont hébergées par Vercel (site) et Neon (base) ; Resend envoie les e-mails de mot de passe oublié.</p>
+        <p>Pour ne rien perdre en cas de panne, une copie chiffrée de la base est faite chaque mois sur le Google Drive de Marc Pauwels. Seules les trois dernières sont gardées.</p>
         <p>Quand tu cherches un livre, les mots tapés sont transmis à Google Books, à Open Library et à la BnF, sans ton nom ni ton adresse. Les couvertures s’affichent depuis Google Books et Open Library.</p>
         <h3>Cookie</h3>
         <p>Un seul cookie, indispensable, te garde connecté pendant 60 jours.</p>
         <h3>Tes droits</h3>
-        <p>Dans « Mon compte », tu peux télécharger ta liste ou supprimer ton compte : tout est alors effacé de la base, et des copies de secours de l’hébergeur dans les jours qui suivent.{contact ? <> Pour toute autre demande : <a className="lien" href={`mailto:${contact}`}>{contact}</a>.</> : null} Tu peux aussi saisir la CNIL.</p>
+        <p>Dans « Mon compte », tu peux télécharger ta liste ou supprimer ton compte : tout est alors effacé de la base. Les copies de secours disparaissent ensuite d’elles-mêmes, au bout de quatre mois environ.{contact ? <> Pour toute autre demande : <a className="lien" href={`mailto:${contact}`}>{contact}</a>.</> : null} Tu peux aussi saisir la CNIL.</p>
         <p><a className="lien" href="/">Retour à l’accueil</a></p>
       </main>
     </div>
