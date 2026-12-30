@@ -14,10 +14,11 @@ const h = (s) => createHash("sha256").update(s).digest();
 const non = (texte, status) => new Response(texte, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function GET(request) {
-  const { SAUVEGARDE_CLE: cle = "", SAUVEGARDE_MDP: mdp = "" } = process.env;
+  // Sans les espaces ou retours à la ligne collés par erreur dans les réglages Vercel
+  const [cle, mdp] = [process.env.SAUVEGARDE_CLE, process.env.SAUVEGARDE_MDP].map((v) => (v || "").trim());
   if (cle.length < LONGUEUR_MIN || mdp.length < LONGUEUR_MIN || cle === mdp) return non("Sauvegarde non configurée.", 503);
   // Dans un en-tête et pas dans l'adresse, qui reste dans les journaux
-  const recue = (request.headers.get("authorization") || "").replace(/^Bearer /, "");
+  const recue = (request.headers.get("authorization") || "").replace(/^Bearer /, "").trim();
   try {
     if (!timingSafeEqual(h(recue), h(cle))) {
       await limiter(`sauvegarde:${await ip()}`, 10, 15);
