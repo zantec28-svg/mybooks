@@ -137,24 +137,6 @@
     "ajoute": "2026-12-30T15:20:47.543Z"
   },
   {
-    "id": "b60666be-a9b5-4a6b-a147-3972e181ea4d",
-    "titre": "Lux Tenebrae",
-    "auteurs": "Éric Giacometti, Jacques Ravenne",
-    "annee": "2011",
-    "editeur": "Pocket",
-    "isbn": "9782266211710",
-    "couverture": "https://covers.openlibrary.org/b/id/12360415-L.jpg",
-    "formats": [
-      "livre"
-    ],
-    "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
-    "lu": false,
-    "souhait": false,
-    "pal": 0,
-    "notes": "",
-    "ajoute": "2026-12-30T15:24:26.971Z"
-  },
-  {
     "id": "3790fa60-d683-4ce5-a77b-5829d2da538a",
     "titre": "Le septième templier",
     "auteurs": "Éric Giacometti",
