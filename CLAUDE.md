@@ -9,8 +9,8 @@ sur Vercel. Même modèle que le dépôt `vinyles`. Répondre à l'utilisateur e
 
 ## Organisation
 
-- `/` (`app/page.jsx`, `app/Perso.jsx`) : connecté, sa propre bibliothèque ; visiteur, la « vitrine » (celle du
-  propriétaire du site) en lecture seule. `/partage` : ancienne version Google Drive, en sommeil (`app/partage/`, voir plus bas).
+- `/` (`app/page.jsx`, `app/Perso.jsx`) : connecté, sa propre bibliothèque ; visiteur, un exemple fixe
+  (`data/exemple.json`) en lecture seule. Ne jamais montrer la bibliothèque d'un compte aux visiteurs. `/partage` : ancienne version Google Drive, en sommeil (`app/partage/`, voir plus bas).
 - `app/Livres.jsx` : interface (étagères, filtres, fiche, formulaire). Elle enregistre par l'objet `depot` reçu. `app/photo.js` : photo et
   lecture du code-barres dans le navigateur.
 - `app/Decor.jsx` : dessins SVG du décor (bougies, fenêtre, table ronde et liseuse, bibelots).
@@ -33,11 +33,9 @@ sur Vercel. Même modèle que le dépôt `vinyles`. Répondre à l'utilisateur e
   d'essais, mot de passe oublié. `lib/courriel.js` : envoi par Resend.
 - `lib/recherche.js` : Google Books + Open Library + catalogue de la BnF (sans couvertures), résultats fusionnés. Ne pas ajouter de service payant.
 - `lib/bd.js` + `lib/biblio-bd.js` : base Postgres **Neon** propre à cette application (pas celle des vinyles). Une
-  ligne de `bibliotheques` par compte, `livres` et `etageres` en JSON. Au premier accès, les tables sont créées et
-  `data/*.json` devient la vitrine ; ces fichiers ne servent ensuite plus qu'aux aperçus Vercel et au développement
-  sans `DATABASE_URL` (lecture seule).
+  ligne de `bibliotheques` par compte, `livres` et `etageres` en JSON. Les tables sont créées au premier accès.
+  Sans `DATABASE_URL` et sur les aperçus Vercel : l'exemple seulement, pas de comptes.
 - `lib/fichier.js` : opérations sur une bibliothèque `{ livres, etageres }` (base et version Drive).
-- Le propriétaire rattache la vitrine à son compte avec l'ancien code `APP_PIN` (« Mon compte »), une seule fois.
 
 ## Version partagée (`/partage`)
 

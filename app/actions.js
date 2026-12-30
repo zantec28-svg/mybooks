@@ -1,8 +1,7 @@
 "use server";
 
 import { after } from "next/server";
-import { modifierBiblio, reclamerVitrine } from "@/lib/biblio-bd";
-import { codeValide } from "@/lib/code";
+import { modifierBiblio } from "@/lib/biblio-bd";
 import * as comptes from "@/lib/comptes";
 import { courrielConfigure, envoyerOubli } from "@/lib/courriel";
 import { enregistrerDans, etagereDans, rangerDans, retirerDe } from "@/lib/fichier";
@@ -65,14 +64,4 @@ export async function oublier(saisie) {
 }
 export async function reinitialiser(jeton, mdp) {
   return repondre(() => comptes.reinitialiser(jeton, mdp));
-}
-
-// Le propriétaire de la bibliothèque d'origine la rattache à son compte avec l'ancien code.
-export async function reclamer(code) {
-  return repondre(async () => {
-    const { id } = await comptes.exigerCompte();
-    await comptes.limiter("reclamer", 20, 1440); // tous comptes confondus : le code est court
-    if (!codeValide(code)) throw new Error("Code incorrect.");
-    await reclamerVitrine(id);
-  });
 }

@@ -16,8 +16,8 @@ const depot = {
   })).json(),
 };
 
-// `email` : celui du compte connecté ; absent pour un visiteur, qui voit la vitrine.
-export default function Perso({ livres, etageres: etageresInitiales, email, aReprendre }) {
+// `email` : celui du compte connecté ; absent pour un visiteur, qui voit un exemple.
+export default function Perso({ livres, etageres: etageresInitiales, email }) {
   const [data, setData] = useState(livres);
   const [etageres, setEtageres] = useState(etageresInitiales);
   const [compte, setCompte] = useState(false); // fenêtre ouverte
@@ -26,10 +26,10 @@ export default function Perso({ livres, etageres: etageresInitiales, email, aRep
   return (
     <>
       <Livres {...{ data, etageres, setData, setEtageres, depot }} canEdit={Boolean(email)}
-        invite={email ? "" : "Tu visites la bibliothèque de Marc. Connecte-toi pour ouvrir la tienne."}
+        invite={email ? "" : "Ceci est un exemple. Connecte-toi pour ouvrir ta bibliothèque."}
         outils={<button type="button" className={email ? "btn" : "btn primary"} onClick={() => setCompte(true)}>{email ? "Mon compte" : "Connexion"}</button>} />
       {compte && (email
-        ? <MonCompte {...{ email, aReprendre, livres: data, etageres }} onFermer={fermer} />
+        ? <MonCompte {...{ email, livres: data, etageres }} onFermer={fermer} />
         : <Connexion onFermer={fermer} />)}
     </>
   );

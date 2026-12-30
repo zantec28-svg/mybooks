@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { versTexte } from "@/lib/fichier";
-import { changerMdp, connecter, creerCompte, deconnecter, oublier, reclamer, supprimerCompte } from "./actions";
+import { changerMdp, connecter, creerCompte, deconnecter, oublier, supprimerCompte } from "./actions";
 import { Fenetre } from "./Livres";
 
 // Envoie une action et garde son message. `apres(r)` si elle a réussi.
@@ -67,10 +67,9 @@ export function Connexion({ onFermer }) {
   );
 }
 
-export function MonCompte({ email, aReprendre, livres, etageres, onFermer }) {
+export function MonCompte({ email, livres, etageres, onFermer }) {
   const [actuel, setActuel] = useState("");
   const [nouveau, setNouveau] = useState("");
-  const [code, setCode] = useState("");
   const [adieu, setAdieu] = useState("");
   const [etat, envoyer] = useEnvoi();
 
@@ -92,16 +91,6 @@ export function MonCompte({ email, aReprendre, livres, etageres, onFermer }) {
         <button type="button" className="btn" onClick={telecharger}>Télécharger ma liste</button>
       </div>
       <Message etat={etat} />
-      {aReprendre && (
-        <details className="reglage" open>
-          <summary>Reprendre la bibliothèque d’origine</summary>
-          <form className="form-compte" onSubmit={soumettre(() => reclamer(code), recharger)}>
-            <p>Réservé au propriétaire du site : l’ancien code d’accès rattache à ce compte la bibliothèque montrée aux visiteurs.</p>
-            <Champ nom="Code d’accès" type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} />
-            <div className="actions"><button type="submit" className="btn" disabled={etat.occupe}>Reprendre</button></div>
-          </form>
-        </details>
-      )}
       <details className="reglage">
         <summary>Changer de mot de passe</summary>
         <form className="form-compte" onSubmit={soumettre(() => changerMdp(actuel, nouveau), () => { setActuel(""); setNouveau(""); return "Mot de passe changé. Tes autres appareils sont déconnectés."; })}>

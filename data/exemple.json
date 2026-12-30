@@ -1,0 +1,287 @@
+{
+  "livres": [
+    {
+      "id": "b4087001-4e9b-4de2-a43e-a4e2efcc5208",
+      "titre": "Mémoires vives",
+      "auteurs": "Edward Snowden",
+      "annee": "2019",
+      "editeur": "Points",
+      "isbn": "9782757886076",
+      "couverture": "https://covers.openlibrary.org/b/id/13772508-L.jpg",
+      "formats": [
+        "ebook"
+      ],
+      "lu": true,
+      "notes": "",
+      "ajoute": "2026-12-27T19:30:11.742Z"
+    },
+    {
+      "id": "25736be4-bad9-4504-8233-a1cea0587029",
+      "titre": "Le journal d'Anne Frank",
+      "auteurs": "Anne Frank",
+      "annee": "1944",
+      "editeur": "Calmann-Lévy",
+      "isbn": "9782253001270",
+      "couverture": "https://covers.openlibrary.org/b/id/8584021-L.jpg",
+      "formats": [
+        "ebook"
+      ],
+      "etagere": "",
+      "lu": false,
+      "notes": "",
+      "ajoute": "2026-12-30T13:01:12.406Z"
+    },
+    {
+      "id": "5535f53b-ae66-48af-bcc0-a7910a3d835f",
+      "titre": "Le rituel de l'ombre",
+      "auteurs": "Éric Giacometti",
+      "annee": "2006",
+      "editeur": "Pocket",
+      "isbn": "9782266152761",
+      "couverture": "https://covers.openlibrary.org/b/id/10778646-L.jpg",
+      "formats": [
+        "livre"
+      ],
+      "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+      "lu": true,
+      "souhait": false,
+      "pal": 0,
+      "notes": "",
+      "ajoute": "2026-12-30T15:17:32.720Z",
+      "place": 1
+    },
+    {
+      "id": "6b95c1d0-7cd0-4c2f-a9f5-403b2b25590a",
+      "titre": "Conjuration Casanova",
+      "auteurs": "Eric Giacometti & Jacques Ravenne",
+      "annee": "2006",
+      "editeur": "",
+      "isbn": "9782266166706",
+      "couverture": "https://covers.openlibrary.org/b/id/15594431-L.jpg",
+      "formats": [
+        "livre"
+      ],
+      "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+      "lu": true,
+      "souhait": false,
+      "pal": 0,
+      "notes": "",
+      "ajoute": "2026-12-30T15:18:38.517Z",
+      "place": 2
+    },
+    {
+      "id": "e8fe79b1-3bce-4673-a7d0-5ecdce335e59",
+      "titre": "Le frère de sang",
+      "auteurs": "Éric Giacometti",
+      "annee": "2008",
+      "editeur": "Pocket",
+      "isbn": "9782266176286",
+      "couverture": "https://covers.openlibrary.org/b/id/10348245-L.jpg",
+      "formats": [
+        "livre"
+      ],
+      "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+      "lu": true,
+      "souhait": false,
+      "pal": 0,
+      "notes": "",
+      "ajoute": "2026-12-30T15:18:57.024Z",
+      "place": 3
+    },
+    {
+      "id": "56594918-4604-4f18-b9fa-f7af7351f6b5",
+      "titre": "La croix des assassins",
+      "auteurs": "Éric Giacometti",
+      "annee": "2009",
+      "editeur": "Éd. France loisirs",
+      "isbn": "9782298018707",
+      "couverture": "https://covers.openlibrary.org/b/id/10773750-L.jpg",
+      "formats": [
+        "livre"
+      ],
+      "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+      "lu": true,
+      "souhait": false,
+      "pal": 0,
+      "notes": "",
+      "ajoute": "2026-12-30T15:19:55.526Z",
+      "place": 4
+    },
+    {
+      "id": "2ee8e330-3967-4260-b5a6-4c581add68c0",
+      "titre": "Apocalypse",
+      "auteurs": "Éric Giacometti",
+      "annee": "2009",
+      "editeur": "Fleuve Noir",
+      "isbn": "9782265087354",
+      "couverture": "https://covers.openlibrary.org/b/id/11414631-L.jpg",
+      "formats": [
+        "livre"
+      ],
+      "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+      "lu": false,
+      "souhait": false,
+      "pal": 1,
+      "notes": "",
+      "ajoute": "2026-12-30T15:20:22.729Z",
+      "place": 5
+    },
+    {
+      "id": "2aa97bb9-e185-40a8-96a1-af59922ff6a5",
+      "titre": "L'Empire du Graal",
+      "auteurs": "Giacometti ravenne, Eric, Ravenne, Jacques",
+      "annee": "2017",
+      "editeur": "Pocket",
+      "isbn": "9782266273015",
+      "couverture": "https://covers.openlibrary.org/b/id/15594678-L.jpg",
+      "formats": [],
+      "etagere": "",
+      "lu": false,
+      "souhait": true,
+      "pal": 0,
+      "notes": "",
+      "ajoute": "2026-12-30T15:20:47.543Z"
+    },
+    {
+      "id": "3790fa60-d683-4ce5-a77b-5829d2da538a",
+      "titre": "Le septième templier",
+      "auteurs": "Éric Giacometti",
+      "annee": "2011",
+      "editeur": "Fleuve noir",
+      "isbn": "9782265088528",
+      "couverture": "https://covers.openlibrary.org/b/id/10779256-L.jpg",
+      "formats": [
+        "livre"
+      ],
+      "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+      "lu": false,
+      "souhait": false,
+      "pal": 0,
+      "notes": "",
+      "ajoute": "2026-12-30T15:24:46.349Z",
+      "place": 8
+    },
+    {
+      "id": "e7f705c2-0e7d-41a3-ab04-326cd0d451df",
+      "titre": "Le temple noir",
+      "auteurs": "Éric Giacometti, Jacques Ravenne",
+      "annee": "2012",
+      "editeur": "FLEUVE EDITIONS",
+      "isbn": "9782265093690",
+      "couverture": "https://covers.openlibrary.org/b/id/12565967-L.jpg",
+      "formats": [
+        "livre"
+      ],
+      "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+      "lu": false,
+      "souhait": false,
+      "pal": 0,
+      "notes": "",
+      "ajoute": "2026-12-30T15:25:05.460Z",
+      "place": 9
+    },
+    {
+      "id": "fff5b1a0-0384-4dbb-84c1-44bc7d275ac8",
+      "titre": "LE RÈGNE DES ILLUMINATI",
+      "auteurs": "GIACOMETTI RAVENNE",
+      "annee": "2015",
+      "editeur": "",
+      "isbn": "9782266259576",
+      "couverture": "https://covers.openlibrary.org/b/id/15594677-L.jpg",
+      "formats": [
+        "livre"
+      ],
+      "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+      "lu": false,
+      "souhait": false,
+      "pal": 0,
+      "notes": "",
+      "ajoute": "2026-12-30T15:25:20.754Z",
+      "place": 10
+    },
+    {
+      "id": "863971df-a3a8-4201-a648-ae75dac26c19",
+      "titre": "Lux tenebrae",
+      "auteurs": "Eric Giacometti, Jacques Ravenne",
+      "annee": "2011",
+      "editeur": "Pocket",
+      "isbn": "9782298042542",
+      "couverture": "https://covers.openlibrary.org/b/id/12360415-L.jpg",
+      "formats": [
+        "livre"
+      ],
+      "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+      "lu": false,
+      "souhait": false,
+      "pal": 0,
+      "notes": "",
+      "ajoute": "2026-12-30T15:27:02.224Z",
+      "place": 7
+    },
+    {
+      "id": "59d1e62d-6ac9-44bc-963f-6a76e168c626",
+      "titre": "Steve Jobs",
+      "auteurs": "Walter Isaacson",
+      "annee": "2011",
+      "editeur": "Librairie générale française",
+      "isbn": "9782253168522",
+      "couverture": "https://covers.openlibrary.org/b/id/10406939-L.jpg",
+      "formats": [
+        "ebook"
+      ],
+      "etagere": "",
+      "lu": false,
+      "souhait": false,
+      "pal": 0,
+      "notes": "",
+      "ajoute": "2026-12-30T15:51:16.644Z"
+    },
+    {
+      "id": "595b93a4-25dd-4ec0-97cc-5c144ce3a5a6",
+      "titre": "Harry Potter à l'école des sorciers",
+      "auteurs": "J. K. Rowling",
+      "annee": "1997",
+      "editeur": "Gallimard Jeunesse",
+      "isbn": "9782070643028",
+      "couverture": "https://covers.openlibrary.org/b/id/15254226-L.jpg",
+      "formats": [
+        "livre"
+      ],
+      "etagere": "39031047-e3af-42a0-8d6e-c0e40dc1c0fc",
+      "lu": false,
+      "souhait": false,
+      "pal": 0,
+      "notes": "",
+      "ajoute": "2026-12-30T15:54:45.432Z"
+    },
+    {
+      "id": "9536700c-d28b-4b68-9d4c-e21f76e24731",
+      "titre": "In Nomine",
+      "auteurs": "Éric Giacometti, Jacques Ravenne",
+      "annee": "2010",
+      "editeur": "12-21",
+      "isbn": "9782266208826",
+      "couverture": "https://books.google.com/books/content?id=pJnlUYFg1XkC&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+      "formats": [
+        "livre"
+      ],
+      "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+      "lu": false,
+      "souhait": false,
+      "pal": 0,
+      "notes": "",
+      "ajoute": "2026-12-30T16:08:06.854Z",
+      "place": 6
+    }
+  ],
+  "etageres": [
+    {
+      "id": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+      "nom": "Antoine Marcas"
+    },
+    {
+      "id": "39031047-e3af-42a0-8d6e-c0e40dc1c0fc",
+      "nom": "Harry Potter"
+    }
+  ]
+}

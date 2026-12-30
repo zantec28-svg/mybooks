@@ -2,7 +2,7 @@
 const nextConfig = {
   // Fichier de données lu sur le serveur : à embarquer dans le déploiement
   outputFileTracingIncludes: {
-    "/": ["./data/livres.json", "./data/etageres.json"],
+    "/": ["./data/exemple.json"],
   },
   experimental: { serverActions: { bodySizeLimit: "200kb" } },
   async headers() {
