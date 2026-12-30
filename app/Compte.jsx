@@ -10,7 +10,7 @@ export function useEnvoi() {
   const [etat, setEtat] = useState({ occupe: false, msg: "", erreur: false });
   async function envoyer(fn, apres) {
     setEtat({ occupe: true, msg: "", erreur: false });
-    const r = await fn().catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    const r = await fn().catch(() => ({ erreur: "Ça n’a pas marché : recharge la page et réessaie. Le site vient peut-être d’être mis à jour." }));
     if (r.erreur) return setEtat({ occupe: false, msg: r.erreur, erreur: true });
     setEtat({ occupe: false, msg: apres?.(r) || "", erreur: false });
   }

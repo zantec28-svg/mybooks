@@ -86,7 +86,7 @@ function Fiche({ livre, bas, etageres, canEdit, onEnregistrer, onModifier, onRet
   async function lancer(fn) {
     setEnCours(true);
     setErreur("");
-    const r = await fn().catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    const r = await fn().catch(() => ({ erreur: "Ça n’a pas marché : recharge la page et réessaie. Le site vient peut-être d’être mis à jour." }));
     setEnCours(false);
     if (r?.erreur) setErreur(r.erreur);
   }
@@ -210,7 +210,7 @@ function Formulaire({ cible, etagere = "", souhait = false, bas, rechercher, dat
   async function envoyer(e) {
     e.preventDefault();
     setEnCours(true);
-    const r = await onEnregistrer(livre, nomEtagere).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    const r = await onEnregistrer(livre, nomEtagere).catch(() => ({ erreur: "Ça n’a pas marché : recharge la page et réessaie. Le site vient peut-être d’être mis à jour." }));
     setEnCours(false);
     if (r.erreur) return setEtat({ msg: r.erreur, erreur: true });
     if (cible) return;
@@ -311,7 +311,7 @@ function OrdreLivres({ livres, onRanger }) {
   }
   async function enregistrer() {
     setEnCours(true);
-    const r = await onRanger(liste.map((l) => l.id)).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    const r = await onRanger(liste.map((l) => l.id)).catch(() => ({ erreur: "Ça n’a pas marché : recharge la page et réessaie. Le site vient peut-être d’être mis à jour." }));
     setEnCours(false);
     setMsg(r.erreur ? { texte: r.erreur, erreur: true } : { texte: "Ordre enregistré." });
   }
@@ -347,7 +347,7 @@ function GestionEtagere({ cible, rang, total, nbLivres, onAction }) {
   async function agir(op) {
     setEnCours(true);
     setErreur("");
-    const r = await onAction(op, cible?.id, nom).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    const r = await onAction(op, cible?.id, nom).catch(() => ({ erreur: "Ça n’a pas marché : recharge la page et réessaie. Le site vient peut-être d’être mis à jour." }));
     setEnCours(false);
     if (r?.erreur) setErreur(r.erreur);
   }
@@ -431,7 +431,7 @@ function PileALire({ pile, candidats, canEdit, onChange, onOuvrir }) {
   async function changer(livre, c) {
     setEnCours(true);
     setErreur("");
-    const r = await onChange({ ...livre, ...c }).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    const r = await onChange({ ...livre, ...c }).catch(() => ({ erreur: "Ça n’a pas marché : recharge la page et réessaie. Le site vient peut-être d’être mis à jour." }));
     setEnCours(false);
     if (r.erreur) setErreur(r.erreur);
   }
@@ -593,7 +593,7 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
     const avant = data;
     setData(data.map((l) => (l.id === id ? { ...l, etagere } : l))); // tout de suite à l'écran
     setMsg("Enregistrement…");
-    const r = await enregistrer({ ...livre, etagere }).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    const r = await enregistrer({ ...livre, etagere }).catch(() => ({ erreur: "Ça n’a pas marché : recharge la page et réessaie. Le site vient peut-être d’être mis à jour." }));
     if (r.erreur) { setData(avant); setMsg(r.erreur); }
   }
 
@@ -605,7 +605,7 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
     const avant = data;
     setData(rangerLivres(data, ids, deplace)); // tout de suite à l'écran
     setMsg("Enregistrement…");
-    const r = await depot.ranger(ids, deplace).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    const r = await depot.ranger(ids, deplace).catch(() => ({ erreur: "Ça n’a pas marché : recharge la page et réessaie. Le site vient peut-être d’être mis à jour." }));
     if (r.erreur) { setData(avant); setMsg(r.erreur); } else { setData(r.data); setTri("manuel"); enregistre(); }
     return r;
   }
@@ -617,7 +617,7 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
     if (livre.pal) return setMsg(`« ${livre.titre} » est déjà dans la pile.`);
     if (livre.lu) return setMsg(`« ${livre.titre} » est déjà lu.`);
     setMsg("Enregistrement…");
-    const r = await enregistrer({ ...livre, pal: bas }).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
+    const r = await enregistrer({ ...livre, pal: bas }).catch(() => ({ erreur: "Ça n’a pas marché : recharge la page et réessaie. Le site vient peut-être d’être mis à jour." }));
     if (r.erreur) setMsg(r.erreur);
   }
 
