@@ -364,7 +364,9 @@ function ListeEbooks({ ebooks, recherche, onOuvrir }) {
           <li key={l.id}>
             <button type="button" onClick={() => onOuvrir(l)}>
               <Couverture key={l.couverture} livre={l} />
-              <span><b>{l.titre}</b>{l.auteurs}<small>{[l.annee, l.lu ? "Lu" : "À lire"].filter(Boolean).join(" · ")}</small></span>
+              {l.lu && <span className="lu"><Coche /><span className="cache">Lu</span></span>}
+              <b>{l.titre}</b>
+              <small>{l.auteurs}</small>
             </button>
           </li>
         ))}
@@ -497,7 +499,7 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
   const papier = visibles.filter((l) => l.formats.includes("livre"));
   const ebooks = data.filter((l) => l.formats.includes("ebook"));
   const ebooksTrouves = visibles.filter((l) => l.formats.includes("ebook")).length;
-  const dernierEbook = [...ebooks].sort(TRIS.ajout[1])[0];
+  const miniatures = [...ebooks].sort(TRIS.ajout[1]).slice(0, 9); // les derniers, sur l'écran de la table
 
   const connues = new Set(etageres.map((e) => e.id));
   const rayons = [...etageres, A_RANGER]
@@ -571,7 +573,10 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
           <FenetreGothique />
           <button type="button" className="table" aria-label={`Ouvrir la liseuse : ${pluriel(ebooks.length, "ebook")}`} onClick={() => setOuvert({ mode: "liseuse" })}>
             <TableRonde />
-            {dernierEbook && <span className="ecran"><Couverture key={dernierEbook.couverture} livre={dernierEbook} /></span>}
+            <span className="ecran">
+              {miniatures.map((l) => <Couverture key={l.id + l.couverture} livre={l} />)}
+              {Array.from({ length: 9 - miniatures.length }, (_, i) => <span key={i} className="libre-mini" />)}
+            </span>
             <span className="cartel">{filtre ? `${pluriel(ebooksTrouves, "ebook")} trouvé${ebooksTrouves > 1 ? "s" : ""}` : pluriel(ebooks.length, "ebook")}</span>
           </button>
         </div>
