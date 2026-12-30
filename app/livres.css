@@ -307,3 +307,34 @@ dialog.liseuse { --bg: #fbfaf6; --line: #b9b6ad; --muted: #56544e; --accent: #1f
 .accueil .btn:not(.google) { background: var(--bg); border-color: var(--line); }
 .meuble.decor { display: flex; flex: 1; width: calc(100% - 32px); max-width: 900px; margin: 0 auto; }
 .fenetre a { color: var(--accent); }
+
+/* ---- Bouton 2D / 3D et salle en 3D ---- */
+.piece > .vues { position: absolute; z-index: 3; top: 16px; left: 16px; }
+.vues button { min-width: 46px; min-height: 38px; padding: 4px 8px; }
+.en3d { height: 100dvh; min-height: 0; background: #0a0d1a; }
+.en3d::before { content: none; }
+.piece > .trois { position: absolute; inset: 0; }
+.toile { position: absolute; inset: 0; }
+.toile canvas { display: block; touch-action: none; cursor: grab; }
+.en3d > header { z-index: 2; padding: 14px 16px 34px; pointer-events: none; background: linear-gradient(rgb(5 7 16 / .72), transparent); transition: opacity .25s, visibility .25s; }
+.en3d > header :is(input, select, button) { pointer-events: auto; }
+.en3d h1 { font-size: clamp(2.1rem, 4vw, 3rem); }
+.en3d header p { margin-top: 4px; }
+.en3d .outils { margin-top: 10px; }
+.en3d .barre { gap: 0 14px; }
+.en3d.depres > header { opacity: 0; visibility: hidden; }
+.allumage { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; pointer-events: none; }
+.commandes { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 10px; padding: 0 12px; pointer-events: none; }
+.commandes .btn { pointer-events: auto; min-width: 48px; min-height: 44px; }
+.commandes p { margin: 0; padding: 6px 14px; text-align: center; background: rgb(20 13 8 / .78); border-radius: var(--radius); }
+@media (max-width: 560px) {
+  .piece > .vues { top: 10px; left: 10px; }
+  .piece:not(.en3d) > header { padding-top: 62px; }
+  .en3d > header { padding: 12px 12px 26px; }
+  .en3d h1 { padding-left: 84px; line-height: 38px; }
+  .en3d header p:first-of-type, .en3d header select { display: none; }
+  .en3d .outils { gap: 8px; }
+  .en3d .outils .outils { flex: 1 1 auto; }
+  .piece > .bougies svg:first-child { margin-top: 40px; }
+  .commandes p { font-size: .95rem; }
+}

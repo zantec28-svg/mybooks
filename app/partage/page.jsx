@@ -1,4 +1,5 @@
 import "../livres.css";
+import { notFound } from "next/navigation";
 import Partage from "./Partage";
 
 // Version partagée : chaque lectrice a sa bibliothèque, enregistrée dans son Google Drive.
@@ -6,5 +7,6 @@ import Partage from "./Partage";
 export const metadata = { title: "Ma bibliothèque", robots: { index: false } };
 
 export default function Page() {
-  return <Partage clientId={process.env.GOOGLE_CLIENT_ID || ""} />;
+  if (!process.env.GOOGLE_CLIENT_ID) notFound(); // en sommeil tant que Google n'est pas configuré
+  return <Partage clientId={process.env.GOOGLE_CLIENT_ID} />;
 }

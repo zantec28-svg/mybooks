@@ -1,0 +1,70 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+// La salle en 3D, à la place des étagères de la version 2D. Mêmes livres, mêmes fenêtres.
+// three.js n'est chargé qu'ici, donc seulement si on choisit la 3D.
+export default function Salle3D({ rayons, ebooks, pile, souhaits, occupee, surClic, surVue, surPanne }) {
+  const cadre = useRef(null);
+  const salle = useRef(null);
+  const suite = useRef(null);
+  const [prete, setPrete] = useState(false);
+  const [vue, setVue] = useState({ accueil: true, meuble: -1, meubles: 0 });
+  const [enTrop, setEnTrop] = useState(0);
+  const [aide, setAide] = useState(true); // jusqu'au premier geste
+  suite.current = { surClic, surVue, surPanne };
+
+  useEffect(() => {
+    let quitte = false;
+    import("./salle")
+      .then(({ creerSalle }) => quitte ? null : creerSalle(cadre.current, {
+        surClic: (c) => suite.current.surClic(c),
+        surVue: (v) => { setVue(v); if (!v.accueil) setAide(false); suite.current.surVue(v); },
+      }))
+      .then((s) => { if (quitte) s?.detruire(); else { salle.current = s; setPrete(true); } })
+      .catch(() => { if (!quitte) suite.current.surPanne(); });
+    return () => { quitte = true; salle.current?.detruire(); salle.current = null; };
+  }, []);
+
+  // Ne refait les étagères que si leur contenu a vraiment changé
+  const contenu = JSON.stringify([rayons, ebooks, pile, souhaits]);
+  useEffect(() => {
+    if (prete) setEnTrop(salle.current.remplir({ rayons, ebooks, pile, souhaits }));
+  }, [prete, contenu]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (prete) salle.current.pause(occupee); }, [prete, occupee]);
+
+  useEffect(() => {
+    if (vue.accueil || occupee) return;
+    const touche = (e) => {
+      if (e.key === "Escape") salle.current?.accueil();
+      if (vue.meuble >= 0 && e.key === "ArrowLeft") salle.current?.meuble(vue.meuble - 1);
+      if (vue.meuble >= 0 && e.key === "ArrowRight") salle.current?.meuble(vue.meuble + 1);
+    };
+    addEventListener("keydown", touche);
+    return () => removeEventListener("keydown", touche);
+  }, [vue, occupee]);
+
+  return (
+    <main className="trois">
+      <div ref={cadre} className="toile" role="img" aria-label="Bibliothèque en 3D. La version 2D présente les mêmes livres dans une page classique." />
+      {!prete && <p className="allumage">Allumage des bougies…</p>}
+      {prete && (
+        <div className="commandes">
+          {vue.accueil ? (
+            <>
+              <button type="button" className="btn" onClick={() => salle.current.meuble(0)}>Parcourir les étagères</button>
+              {aide && <p>Touche un meuble, une table ou le parchemin. Glisse pour regarder autour de toi.</p>}
+            </>
+          ) : vue.meuble >= 0 && (
+            <>
+              <button type="button" className="btn" aria-label="Meuble précédent" onClick={() => salle.current.meuble(vue.meuble - 1)}>‹</button>
+              <button type="button" className="btn primary" onClick={() => salle.current.accueil()}>Toute la salle</button>
+              <button type="button" className="btn" aria-label="Meuble suivant" onClick={() => salle.current.meuble(vue.meuble + 1)}>›</button>
+            </>
+          )}
+          {enTrop > 0 && vue.accueil && <p>{enTrop} livres ne tiennent pas dans la salle 3D : ils sont tous dans la version 2D.</p>}
+        </div>
+      )}
+    </main>
+  );
+}

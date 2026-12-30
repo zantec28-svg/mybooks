@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { pileALire, sousLaPile, surLaPile } from "@/lib/bibliotheque";
 import { Bibelots, BougiesFlottantes, Degrades, Fenetre as FenetreGothique, TableDeLecture, TableRonde } from "./Decor";
 import { charger, lireCodeBarres } from "./photo";
+import Salle3D from "./trois/Salle3D";
+
+// Vue choisie sur cet appareil : "2d" ou "3d"
+const CLE_VUE = "livres-vue";
 
 const VIDE = { titre: "", auteurs: "", annee: "", editeur: "", isbn: "", couverture: "", formats: ["livre"], etagere: "", lu: false, souhait: false, pal: 0, notes: "" };
 const FORMATS = [["livre", "Livre"], ["ebook", "Ebook"]];
@@ -483,6 +487,19 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
   const [tri, setTri] = useState("parution");
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState("");
+  const [vue, setVue] = useState("2d");
+  const [recul, setRecul] = useState(true); // en 3D : on voit toute la salle, pas un meuble de près
+
+  useEffect(() => { try { if (localStorage.getItem(CLE_VUE) === "3d") setVue("3d"); } catch {} }, []);
+  function choisirVue(v) {
+    setVue(v); setRecul(true); setMsg("");
+    try { localStorage.setItem(CLE_VUE, v); } catch {}
+  }
+  function clic3d({ type, id }) {
+    if (type === "livre") setOuvert({ mode: "fiche", id });
+    else if (type !== "etagere") setOuvert({ mode: type });
+    else if (canEdit) setOuvert({ mode: "etagere", etagere: id });
+  }
 
   const enregistre = () => setMsg(depot.enregistre);
 
@@ -583,9 +600,12 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
   );
 
   return (
-    <div className="piece">
+    <div className={vue === "3d" ? `piece en3d${recul ? "" : " depres"}` : "piece"}>
       <Degrades />
-      <BougiesFlottantes />
+      {vue === "2d" && <BougiesFlottantes />}
+      <div className="segments vues" role="group" aria-label="Affichage">
+        {["2d", "3d"].map((v) => <button key={v} type="button" aria-pressed={vue === v} onClick={() => choisirVue(v)}>{v.toUpperCase()}</button>)}
+      </div>
       <header>
         <h1>Mes livres</h1>
         <p>{possedes.length ? `${pluriel(possedes.length, "titre")}, ${pluriel(lus, "lu")}, ${possedes.length - lus} à lire` : "Livres et ebooks"}</p>
@@ -610,41 +630,49 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
         <p className="msg-global" role="status">{avis || msg || (filtre && !visibles.length && !(q.trim() && souhaits.length) ? "Aucun livre ne correspond." : "")}</p>
       </header>
 
-      <main className="salle">
-        {meuble(meubles[0], "gauche")}
-        <div className="alcove">
-          <div className="mur">
-            <FenetreGothique />
-            <button type="button" className="parchemin" aria-label={`Ouvrir la wishlist : ${pluriel(souhaits.length, "livre")}`} onClick={() => setOuvert({ mode: "wishlist" })}>
-              <b>Wishlist</b>
-              {souhaits.slice(0, 4).map((l) => <span key={l.id}>{l.titre}</span>)}
-              {!souhaits.length && <i>{q.trim() ? "Rien trouvé ici" : "Les livres dont j’ai envie"}</i>}
-              {souhaits.length > 4 && <i>et {pluriel(souhaits.length - 4, "autre")}</i>}
-            </button>
-          </div>
-          <div className="tables">
-            <button type="button" className="table" aria-label={`Ouvrir la liseuse : ${pluriel(ebooks.length, "ebook")}`} onClick={() => setOuvert({ mode: "liseuse" })}>
-              <TableRonde />
-              <span className="ecran">
-                {miniatures.map((l) => <Couverture key={l.id + l.couverture} livre={l} />)}
-                {Array.from({ length: 9 - miniatures.length }, (_, i) => <span key={i} className="libre-mini" />)}
-              </span>
-              <span className="cartel">{filtre ? `${pluriel(ebooksTrouves, "ebook")} trouvé${ebooksTrouves > 1 ? "s" : ""}` : pluriel(ebooks.length, "ebook")}</span>
-            </button>
-            <button type="button" className="table pal" aria-label={`Ouvrir la pile à lire : ${pluriel(pile.length, "livre")}`} onClick={() => setOuvert({ mode: "pal" })}
-              onDragOver={canEdit ? (e) => e.preventDefault() : undefined} onDrop={canEdit ? (e) => { e.preventDefault(); empiler(e.dataTransfer.getData("text/plain")); } : undefined}>
-              <TableDeLecture />
-              <span className="pile">
-                {pile.length > 6 && <i>+ {pile.length - 6}</i>}
-                {pile.slice(0, 6).map((l) => <span key={l.id} className={`dos r${hasard(l.titre) % 5}`} style={{ "--decale": `${hasard(l.id) % 9 - 4}%` }}>{l.titre}</span>)}
-              </span>
-              <span className="cartel">Pile à lire</span>
-            </button>
-          </div>
-        </div>
-        {meuble(meubles[1], "droite")}
-      </main>
-      <div className="sol" aria-hidden="true" />
+      {vue === "3d" ? (
+        <Salle3D rayons={rayons.map(({ e, livres }) => ({ ...e, livres }))} ebooks={[...ebooks].sort(TRIS.ajout[1])} pile={pile} souhaits={souhaits}
+          occupee={Boolean(ouvert)} surClic={clic3d} surVue={(v) => setRecul(v.accueil)}
+          surPanne={() => { setVue("2d"); setMsg("La 3D n’est pas disponible sur cet appareil."); }} />
+      ) : (
+        <>
+          <main className="salle">
+            {meuble(meubles[0], "gauche")}
+            <div className="alcove">
+              <div className="mur">
+                <FenetreGothique />
+                <button type="button" className="parchemin" aria-label={`Ouvrir la wishlist : ${pluriel(souhaits.length, "livre")}`} onClick={() => setOuvert({ mode: "wishlist" })}>
+                  <b>Wishlist</b>
+                  {souhaits.slice(0, 4).map((l) => <span key={l.id}>{l.titre}</span>)}
+                  {!souhaits.length && <i>{q.trim() ? "Rien trouvé ici" : "Les livres dont j’ai envie"}</i>}
+                  {souhaits.length > 4 && <i>et {pluriel(souhaits.length - 4, "autre")}</i>}
+                </button>
+              </div>
+              <div className="tables">
+                <button type="button" className="table" aria-label={`Ouvrir la liseuse : ${pluriel(ebooks.length, "ebook")}`} onClick={() => setOuvert({ mode: "liseuse" })}>
+                  <TableRonde />
+                  <span className="ecran">
+                    {miniatures.map((l) => <Couverture key={l.id + l.couverture} livre={l} />)}
+                    {Array.from({ length: 9 - miniatures.length }, (_, i) => <span key={i} className="libre-mini" />)}
+                  </span>
+                  <span className="cartel">{filtre ? `${pluriel(ebooksTrouves, "ebook")} trouvé${ebooksTrouves > 1 ? "s" : ""}` : pluriel(ebooks.length, "ebook")}</span>
+                </button>
+                <button type="button" className="table pal" aria-label={`Ouvrir la pile à lire : ${pluriel(pile.length, "livre")}`} onClick={() => setOuvert({ mode: "pal" })}
+                  onDragOver={canEdit ? (e) => e.preventDefault() : undefined} onDrop={canEdit ? (e) => { e.preventDefault(); empiler(e.dataTransfer.getData("text/plain")); } : undefined}>
+                  <TableDeLecture />
+                  <span className="pile">
+                    {pile.length > 6 && <i>+ {pile.length - 6}</i>}
+                    {pile.slice(0, 6).map((l) => <span key={l.id} className={`dos r${hasard(l.titre) % 5}`} style={{ "--decale": `${hasard(l.id) % 9 - 4}%` }}>{l.titre}</span>)}
+                  </span>
+                  <span className="cartel">Pile à lire</span>
+                </button>
+              </div>
+            </div>
+            {meuble(meubles[1], "droite")}
+          </main>
+          <div className="sol" aria-hidden="true" />
+        </>
+      )}
 
       {ouvert?.mode === "nouveau" && (
         <Fenetre titre="Ajouter un livre" onFermer={fermer}>
