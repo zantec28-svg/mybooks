@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { modifierBiblio } from "@/lib/biblio-bd";
 import * as comptes from "@/lib/comptes";
 import { courrielConfigure, envoyerOubli } from "@/lib/courriel";
-import { enregistrerDans, etagereDans, rangerDans, retirerDe } from "@/lib/fichier";
+import { enregistrerDans, etagereDans, importerDans, rangerDans, retirerDe } from "@/lib/fichier";
 
 const texte = (v, max = 200) => String(v ?? "").trim().slice(0, max);
 
@@ -35,6 +35,10 @@ export async function ranger(ids, deplace) {
 export async function gererEtagere(op, id, nom) {
   if (!["creer", "renommer", "supprimer", "monter", "descendre"].includes(op)) return { erreur: "Action inconnue." };
   return modifier((b) => etagereDans(b, op, texte(id, 40), nom));
+}
+// Livres lus dans un fichier CSV (lib/csv.js).
+export async function importer(livres) {
+  return modifier((b) => importerDans(b, livres));
 }
 
 // ---- Compte

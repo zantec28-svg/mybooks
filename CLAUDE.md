@@ -35,6 +35,8 @@ sur Vercel. Même modèle que le dépôt `vinyles`. Répondre à l'utilisateur e
 - `lib/bd.js` + `lib/biblio-bd.js` : base Postgres **Neon** propre à cette application (pas celle des vinyles). Une
   ligne de `bibliotheques` par compte, `livres` et `etageres` en JSON. Les tables sont créées au premier accès.
   Sans `DATABASE_URL` et sur les aperçus Vercel : l'exemple seulement, pas de comptes.
+- `lib/csv.js` : export et import CSV (« Mon compte »), lus dans le navigateur ; `importerDans` (`lib/fichier.js`) contrôle
+  et ajoute sur le serveur, sans doublon ni remplacement.
 - `lib/fichier.js` : opérations sur une bibliothèque `{ livres, etageres }` (base et version Drive).
 
 ## Version partagée (`/partage`)

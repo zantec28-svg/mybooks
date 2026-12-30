@@ -29,7 +29,7 @@ export default function Perso({ livres, etageres: etageresInitiales, email }) {
         invite={email ? "" : "Ceci est un exemple. Connecte-toi pour ouvrir ta bibliothèque."}
         outils={<button type="button" className={email ? "btn" : "btn primary"} onClick={() => setCompte(true)}>{email ? "Mon compte" : "Connexion"}</button>} />
       {compte && (email
-        ? <MonCompte {...{ email, livres: data, etageres }} onFermer={fermer} />
+        ? <MonCompte {...{ email, livres: data, etageres }} onImport={(r) => { setData(r.data); setEtageres(r.etageres); }} onFermer={fermer} />
         : <Connexion onFermer={fermer} />)}
     </>
   );

@@ -4,7 +4,7 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/": ["./data/exemple.json"],
   },
-  experimental: { serverActions: { bodySizeLimit: "200kb" } },
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async headers() {
     return [
       {
