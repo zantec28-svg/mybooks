@@ -70,7 +70,7 @@ export function Fenetre() {
 }
 
 // Table ronde et sa liseuse. L'écran (x 122-198, y 26-136) est recouvert en CSS par
-// la couverture du dernier ebook : garder les deux d'accord (.ecran dans livres.css).
+// les miniatures des derniers ebooks : garder les deux d'accord (.ecran dans livres.css).
 export function TableRonde() {
   return (
     <svg viewBox="0 0 320 330" aria-hidden="true">
