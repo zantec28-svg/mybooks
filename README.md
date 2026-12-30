@@ -3,7 +3,8 @@
 Suivi de ma bibliothèque : on tape le titre d'un livre (ou on scanne son ISBN) et la
 couverture, les auteurs et l'année de parution se remplissent tout seuls, gratuitement,
 grâce à Google Books et Open Library. Chaque titre indique le format possédé (livre et/ou
-ebook) et s'il a été lu. La bibliothèque est visible par tous ; un code d'accès est demandé
+ebook) et s'il a été lu. Les livres se rangent sur des étagères à nommer soi-même, les ebooks
+sont dans la liseuse posée sur la table. La bibliothèque est visible par tous ; un code d'accès est demandé
 pour la modifier. Next.js, hébergé sur Vercel.
 
 ```bash

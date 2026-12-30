@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { refus } from "@/lib/code";
+import { changerEtagere } from "@/lib/etageres";
 import { ajouterLivre, ecritureConfiguree, modifierLivre, supprimerLivre } from "@/lib/livres";
 
 const texte = (v, max = 200) => String(v ?? "").trim().slice(0, max);
@@ -29,6 +30,7 @@ export async function enregistrerLivre(saisie, code) {
     // Google Books, Open Library, ou petite vignette d'une photo
     couverture: /^(https:\/\/books\.google\.[a-z.]+\/|https:\/\/covers\.openlibrary\.org\/|data:image\/jpeg;base64,)/.test(couverture) ? couverture : "",
     formats: ["livre", "ebook"].filter((f) => Array.isArray(saisie?.formats) && saisie.formats.includes(f)),
+    etagere: texte(saisie?.etagere, 40),
     lu: saisie?.lu === true,
     notes: texte(saisie?.notes, 500),
   };
@@ -55,5 +57,19 @@ export async function retirerLivre(id, code) {
     return { ok: true, data: await supprimerLivre(texte(id, 40)) };
   } catch (e) {
     return { erreur: e.message || "Suppression impossible." };
+  }
+}
+
+export async function gererEtagere(op, id, nom, code) {
+  const r = await refus(code);
+  if (r) return r;
+  if (!ecritureConfiguree()) return NON_CONFIGURE;
+  if (!["creer", "renommer", "supprimer", "monter", "descendre"].includes(op)) return { erreur: "Action inconnue." };
+  const propre = texte(nom, 60);
+  if (!propre && (op === "creer" || op === "renommer")) return { erreur: "Donne un nom à l’étagère." };
+  try {
+    return { ok: true, ...(await changerEtagere(op, texte(id, 40), propre)) };
+  } catch (e) {
+    return { erreur: e.message || "Modification impossible." };
   }
 }
