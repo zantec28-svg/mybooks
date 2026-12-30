@@ -27,7 +27,7 @@ sur Vercel. Même modèle que le dépôt `vinyles`. Répondre à l'utilisateur e
 - `lib/bibliotheque.js` : contrôle d'une saisie et ordre de la pile, utilisables côté serveur et navigateur.
 - `app/actions.js` (enregistrer, retirer, gérer les étagères) et `app/recherche/route.js` (recherche pendant la frappe) :
   **chacun commence par vérifier le code** (`refus(code)`, `lib/code.js`).
-- `lib/recherche.js` : Google Books + Open Library, résultats fusionnés. Ne pas ajouter de service payant.
+- `lib/recherche.js` : Google Books + Open Library + catalogue de la BnF (sans couvertures), résultats fusionnés. Ne pas ajouter de service payant.
 - `lib/livres.js` + `lib/github.js` : lecture de `data/livres.json`, écriture par commit via l'API
   GitHub (chaque commit redéploie, ~1 min).
 
