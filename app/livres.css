@@ -339,3 +339,18 @@ dialog.liseuse { --bg: #fbfaf6; --line: #b9b6ad; --muted: #56544e; --accent: #1f
   .piece > .bougies svg:first-child { margin-top: -4px; }
   .commandes p { font-size: .95rem; }
 }
+
+/* ---- Ordre des livres sur une étagère ---- */
+.rangees li { position: relative; }
+.rangees .ici::before { content: ""; position: absolute; left: -11px; bottom: var(--epaisseur); width: 4px; height: var(--haut); border-radius: 2px; background: #ffe2a0; box-shadow: 0 0 12px #ffce78; }
+.rangees .ici.apres::before { left: auto; right: -11px; }
+.ordre { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ordre h3 { margin: 0 0 8px; font: 400 1.3rem/1.2 var(--font-titres); }
+.ordre ol { list-style: none; margin: 0; padding: 0; max-height: 46vh; overflow-y: auto; }
+.ordre li { display: flex; align-items: center; gap: 10px; padding: 6px 2px; border-bottom: 1px solid rgb(189 165 120 / .5); }
+.ordre li > span:not(.couv) { flex: 1; min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
+.ordre .couv { flex: 0 0 34px; width: 34px; height: 51px; border-radius: 2px; }
+.ordre .reliure { padding: 4px 2px; font-size: 0; }
+.ordre .reliure b { font-size: .34rem; }
+.ordre li .btn { flex: none; width: 44px; padding: 0; }
+.ordre .msg { margin: 0; }

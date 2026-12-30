@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 // La salle en 3D, à la place des étagères de la version 2D. Mêmes livres, mêmes fenêtres.
 // three.js n'est chargé qu'ici, donc seulement si on choisit la 3D.
-export default function Salle3D({ rayons, ebooks, pile, souhaits, occupee, surClic, surVue, surPanne }) {
+export default function Salle3D({ rayons, ebooks, pile, souhaits, canEdit, occupee, surClic, surVue, surPanne }) {
   const cadre = useRef(null);
   const salle = useRef(null);
   const suite = useRef(null);
@@ -60,6 +60,7 @@ export default function Salle3D({ rayons, ebooks, pile, souhaits, occupee, surCl
               <button type="button" className="btn" aria-label="Meuble précédent" onClick={() => salle.current.meuble(vue.meuble - 1)}>‹</button>
               <button type="button" className="btn primary" onClick={() => salle.current.accueil()}>Toute la salle</button>
               <button type="button" className="btn" aria-label="Meuble suivant" onClick={() => salle.current.meuble(vue.meuble + 1)}>›</button>
+              {canEdit && <p>Touche la plaque d’une étagère pour ranger ses livres.</p>}
             </>
           )}
           {enTrop > 0 && vue.accueil && <p>{enTrop} livres ne tiennent pas dans la salle 3D : ils sont tous dans la version 2D.</p>}

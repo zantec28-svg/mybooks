@@ -309,7 +309,7 @@ function bibliotheque(x, z, angle, rangees, n0) {
     if (e?.nom) {
       const mat = jetable(plaque(e.nom)); jetable(mat.map);
       const p = maille(g, geoPlaque, mat, 0, y - 0.03 - (r ? 0 : 0.03), PB / 2 + (r ? 0.012 : 0.062)); p.castShadow = false;
-      if (e.id) { p.userData = { type: "etagere", id: e.id, vue }; cliquables.push(p); }
+      { p.userData = { type: "etagere", id: e.id, vue }; cliquables.push(p); }
     }
     const total = e?.livres.length || 0, pas = 0.318;
     for (let k = 0; k < total; k++) livre(g, e.livres[k], -LB / 2 + 0.226 + k * pas, y + 0.002, 0.02, vue);

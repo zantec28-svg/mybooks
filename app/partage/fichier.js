@@ -1,4 +1,4 @@
-import { appliquerEtagere, nettoyerLivre } from "@/lib/bibliotheque";
+import { appliquerEtagere, mettreAJour, nettoyerLivre, rangerLivres } from "@/lib/bibliotheque";
 
 // Une bibliothèque tient dans un fichier JSON : { application, version, livres, etageres }.
 // Le même format sert dans Google Drive, dans le navigateur (essai) et au téléchargement.
@@ -28,12 +28,16 @@ export function enregistrerDans(b, saisie) {
   }
   const i = b.livres.findIndex((l) => l.id === saisie.id);
   if (i < 0) throw new Error("Ce livre n’existe plus : il a été retiré sur un autre appareil.");
-  b.livres[i] = { ...b.livres[i], ...livre };
+  b.livres[i] = mettreAJour(b.livres[i], livre);
   return { id: saisie.id };
 }
 
 export function retirerDe(b, id) {
   b.livres = b.livres.filter((l) => l.id !== id);
+}
+
+export function rangerDans(b, ids, deplace) {
+  b.livres = rangerLivres(b.livres, ids, deplace);
 }
 
 export function etagereDans(b, op, id, nom) {
@@ -55,7 +59,7 @@ export function fusionnerDans(b, autre) {
   let n = 0;
   for (const l of autre.livres) {
     if (connus.has(l.id) || connus.has(cle(l))) continue;
-    b.livres.push({ id: l.id, ...nettoyerLivre(l), etagere: etagere.get(l.etagere) || "", ajoute: l.ajoute });
+    b.livres.push({ id: l.id, ...nettoyerLivre(l), etagere: etagere.get(l.etagere) || "", ajoute: l.ajoute, ...(l.place > 0 ? { place: l.place } : {}) });
     n++;
   }
   return n;
