@@ -1,19 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { enregistrerLivre, gererEtagere, retirerLivre, verifierCode } from "./actions";
 import { pileALire, sousLaPile, surLaPile } from "@/lib/bibliotheque";
 import { Bibelots, BougiesFlottantes, Degrades, Fenetre as FenetreGothique, TableDeLecture, TableRonde } from "./Decor";
 import { charger, lireCodeBarres } from "./photo";
-
-// Code d'accès gardé dans ce navigateur (comme les vinyles). Le stockage peut
-// être indisponible (navigation privée) : on fait alors sans.
-const CLE = "livres-code";
-const stockage = {
-  lire: () => { try { return localStorage.getItem(CLE) || ""; } catch { return ""; } },
-  ecrire: (v) => { try { localStorage.setItem(CLE, v); } catch {} },
-  effacer: () => { try { localStorage.removeItem(CLE); } catch {} },
-};
 
 const VIDE = { titre: "", auteurs: "", annee: "", editeur: "", isbn: "", couverture: "", formats: ["livre"], etagere: "", lu: false, souhait: false, pal: 0, notes: "" };
 const FORMATS = [["livre", "Livre"], ["ebook", "Ebook"]];
@@ -40,7 +30,7 @@ const Coche = () => (
 );
 
 // Fenêtre (fiche ou formulaire). Échap et clic à côté la ferment.
-function Fenetre({ titre, className, onFermer, children }) {
+export function Fenetre({ titre, className, onFermer, children }) {
   const ref = useRef(null);
   useEffect(() => {
     ref.current.showModal(); // place le curseur sur le premier bouton (×)…
@@ -132,7 +122,7 @@ function Fiche({ livre, bas, etageres, canEdit, onEnregistrer, onModifier, onRet
 }
 
 // `cible` : null pour un nouveau livre, sinon le livre à modifier.
-function Formulaire({ cible, etagere = "", souhait = false, bas, code, data, etageres, onEnregistrer }) {
+function Formulaire({ cible, etagere = "", souhait = false, bas, rechercher, data, etageres, onEnregistrer }) {
   const [livre, setLivre] = useState(cible || { ...VIDE, etagere, souhait });
   const [nomEtagere, setNomEtagere] = useState("");
   const [q, setQ] = useState("");
@@ -145,14 +135,13 @@ function Formulaire({ cible, etagere = "", souhait = false, bas, code, data, eta
   const champScan = useRef(null);
   const champPhoto = useRef(null);
 
-  // Interroge le serveur ; une nouvelle recherche annule la précédente (renvoie alors null).
+  // Une nouvelle recherche annule la précédente (renvoie alors null).
   async function interroger(corps) {
     requete.current?.abort();
     const controle = new AbortController();
     requete.current = controle;
     try {
-      const r = await fetch("/recherche", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, ...corps }), signal: controle.signal });
-      const reponse = await r.json();
+      const reponse = await rechercher(corps, controle.signal);
       return controle.signal.aborted ? null : reponse;
     } catch {
       return controle.signal.aborted ? null : { erreur: "Recherche impossible, réessaie." };
@@ -485,48 +474,20 @@ function Etagere({ etagere, ordre, livres, canEdit, depot, onOuvrir, onAjouter, 
 
 const A_RANGER = { id: "", nom: "À ranger" };
 
-export default function Livres({ data: initial, etageres: etageresInitiales }) {
-  const [data, setData] = useState(initial);
-  const [etageres, setEtageres] = useState(etageresInitiales);
+// `depot` : où sont enregistrés les livres, { enregistrer, retirer, gererEtagere, rechercher,
+// enregistre (message) }. `outils` : boutons propres à la page ; `avis` : son message.
+export default function Livres({ data, etageres, setData, setEtageres, canEdit, depot, outils, avis }) {
   // null, ou { mode: "fiche" | "modif" | "nouveau" | "liseuse" | "pal" | "wishlist" | "etagere", id, etagere, souhait, retour }
   const [ouvert, setOuvert] = useState(null);
   const [lecture, setLecture] = useState("tous");
   const [tri, setTri] = useState("parution");
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState("");
-  const [code, setCode] = useState("");
-  const [canEdit, setCanEdit] = useState(false);
-  const [saisie, setSaisie] = useState(null); // null = champ du code fermé
-  const [verif, setVerif] = useState(false);
 
-  // Code déjà saisi sur cet appareil : on vérifie qu'il est toujours bon.
-  useEffect(() => {
-    const c = stockage.lire();
-    if (!c) return;
-    verifierCode(c).then((r) => {
-      if (r.ok) { setCode(c); setCanEdit(true); } else stockage.effacer();
-    }).catch(() => {});
-  }, []);
-
-  async function deverrouiller(e) {
-    e.preventDefault();
-    setVerif(true);
-    const r = await verifierCode(saisie).catch(() => ({ erreur: "Le site ne répond pas, réessaie." }));
-    setVerif(false);
-    if (!r.ok) return setMsg(r.erreur);
-    stockage.ecrire(saisie);
-    setCode(saisie); setCanEdit(true); setSaisie(null); setMsg("");
-  }
-
-  function verrouiller() {
-    stockage.effacer();
-    setCode(""); setCanEdit(false); setMsg("");
-  }
-
-  const enregistre = () => setMsg("Enregistré. Les visiteurs verront le changement dans une minute environ.");
+  const enregistre = () => setMsg(depot.enregistre);
 
   async function changerEtageres(op, id, nom) {
-    const r = await gererEtagere(op, id, nom, code);
+    const r = await depot.gererEtagere(op, id, nom);
     if (r.ok) { setEtageres(r.etageres); enregistre(); }
     return r;
   }
@@ -539,7 +500,7 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
       if (e.erreur) return e;
       livre = { ...livre, etagere: e.id };
     }
-    const r = await enregistrerLivre(livre, code);
+    const r = await depot.enregistrer(livre);
     if (r.ok) {
       setData(r.data);
       enregistre();
@@ -571,7 +532,7 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
 
   async function retirer(livre) {
     if (!confirm(`Retirer « ${livre.titre} » de ta ${livre.souhait ? "wishlist" : "bibliothèque"} ?`)) return {};
-    const r = await retirerLivre(livre.id, code);
+    const r = await depot.retirer(livre.id);
     if (r.ok) {
       setOuvert(null);
       setData(r.data);
@@ -637,24 +598,16 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
             </select>
           </div>
           <div className="outils">
-            {canEdit ? (
+            {canEdit && (
               <>
                 <button type="button" className="btn primary" onClick={() => { setMsg(""); setOuvert({ mode: "nouveau" }); }}>Ajouter un livre</button>
                 <button type="button" className="btn" onClick={() => { setMsg(""); setOuvert({ mode: "etagere" }); }}>Nouvelle étagère</button>
-                <button type="button" className="btn" onClick={verrouiller}>Verrouiller</button>
               </>
-            ) : saisie === null ? (
-              <button type="button" className="btn" onClick={() => { setSaisie(""); setMsg(""); }}>Modifier</button>
-            ) : (
-              <form className="outils" onSubmit={deverrouiller}>
-                <input type="password" placeholder="Code d’accès" aria-label="Code d’accès" autoComplete="current-password"
-                  value={saisie} onChange={(e) => setSaisie(e.target.value)} autoFocus required />
-                <button type="submit" className="btn primary" disabled={verif}>{verif ? "Vérification…" : "Valider"}</button>
-              </form>
             )}
+            {outils}
           </div>
         </div>
-        <p className="msg-global" role="status">{msg || (filtre && !visibles.length && !(q.trim() && souhaits.length) ? "Aucun livre ne correspond." : "")}</p>
+        <p className="msg-global" role="status">{avis || msg || (filtre && !visibles.length && !(q.trim() && souhaits.length) ? "Aucun livre ne correspond." : "")}</p>
       </header>
 
       <main className="salle">
@@ -695,7 +648,7 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
 
       {ouvert?.mode === "nouveau" && (
         <Fenetre titre="Ajouter un livre" onFermer={fermer}>
-          <Formulaire cible={null} etagere={ouvert.etagere} souhait={ouvert.souhait} bas={bas} code={code} data={data} etageres={etageres} onEnregistrer={enregistrer} />
+          <Formulaire cible={null} etagere={ouvert.etagere} souhait={ouvert.souhait} bas={bas} rechercher={depot.rechercher} data={data} etageres={etageres} onEnregistrer={enregistrer} />
         </Fenetre>
       )}
       {ouvert?.mode === "liseuse" && (
@@ -725,7 +678,7 @@ export default function Livres({ data: initial, etageres: etageresInitiales }) {
       {livreOuvert && (
         <Fenetre key={livreOuvert.id} titre={livreOuvert.titre} onFermer={() => setOuvert(ouvert.retour ? { mode: ouvert.retour } : null)}>
           {ouvert.mode === "modif"
-            ? <Formulaire cible={livreOuvert} bas={bas} code={code} data={data} etageres={etageres} onEnregistrer={enregistrer} />
+            ? <Formulaire cible={livreOuvert} bas={bas} rechercher={depot.rechercher} data={data} etageres={etageres} onEnregistrer={enregistrer} />
             : <Fiche livre={livreOuvert} bas={bas} etageres={etageres} canEdit={canEdit} onEnregistrer={enregistrer}
                 onModifier={() => setOuvert({ ...ouvert, mode: "modif" })} onRetirer={() => retirer(livreOuvert)} />}
         </Fenetre>

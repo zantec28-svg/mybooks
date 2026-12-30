@@ -297,3 +297,13 @@ dialog.liseuse { --bg: #fbfaf6; --line: #b9b6ad; --muted: #56544e; --accent: #1f
   dialog.liseuse { --mini: 76px; border-width: 11px 11px 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .tome, .ecran, .parchemin, .pile, .vignettes .couv { transition: none; } .bougies svg, .flamme { animation: none; } }
+
+/* ---- Version partagée ---- */
+.btn.google { display: inline-flex; align-items: center; gap: 10px; background: #fff; border-color: #747775; color: #1f1f1f; font-weight: 700; }
+.btn.google:not(:disabled):hover { background: #f4f7fd; }
+.accueil { align-self: center; width: min(560px, calc(100% - 24px)); margin: 24px 0 60px; padding: 28px 28px 20px; border: 1px solid #8f6f38; border-radius: 6px; --bg: #f8efd9; --line: #bda578; --muted: #6b5437; --erreur: #99211a; color: #2c1d10; background: radial-gradient(ellipse at center, transparent 55%, rgb(120 80 30 / .22)), #eddfbf; box-shadow: 0 20px 70px rgb(0 0 0 / .6); }
+.accueil h2 { margin: 0 0 12px; font-size: 1.8rem; line-height: 1.15; }
+.accueil p { margin: 0 0 10px; }
+.accueil .btn:not(.google) { background: var(--bg); border-color: var(--line); }
+.meuble.decor { display: flex; flex: 1; width: calc(100% - 32px); max-width: 900px; margin: 0 auto; }
+.fenetre a { color: var(--accent); }

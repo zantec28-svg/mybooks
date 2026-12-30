@@ -9,7 +9,9 @@ sur Vercel. Même modèle que le dépôt `vinyles`. Répondre à l'utilisateur e
 
 ## Organisation
 
-- `app/Livres.jsx` : interface (étagères, filtres, fiche, formulaire). `app/photo.js` : photo et
+- Deux pages, une seule interface : `/` (`app/Perso.jsx`, ma bibliothèque publique, protégée par le code,
+  enregistrée dans le dépôt) et `/partage` (`app/partage/`, voir plus bas).
+- `app/Livres.jsx` : interface (étagères, filtres, fiche, formulaire). Elle enregistre par l'objet `depot` reçu. `app/photo.js` : photo et
   lecture du code-barres dans le navigateur.
 - `app/Decor.jsx` : dessins SVG du décor (bougies, fenêtre, table ronde et liseuse, bibelots).
 - `app/livres.css` : les planches sont dessinées par le fond de `.rangees`, une tous les `--rang` ;
@@ -26,6 +28,17 @@ sur Vercel. Même modèle que le dépôt `vinyles`. Répondre à l'utilisateur e
   GitHub (chaque commit redéploie, ~1 min).
 
 - `lib/etageres.js` : étagères nommées, dans l'ordre, dans `data/etageres.json` (`[{ id, nom }]`).
+
+## Version partagée (`/partage`)
+
+Chaque lectrice a sa bibliothèque dans un fichier JSON de **son** Google Drive ; le serveur ne reçoit ni ne
+garde rien (la recherche de livres part aussi du navigateur). Sans compte : essai dans `localStorage`.
+
+- `fichier.js` : format du fichier, contrôle, fusion. Un fichier illisible doit lever une erreur, jamais
+  être pris pour une bibliothèque vide (il serait écrasé).
+- `drive.js` : connexion (Google Identity Services, autorisation `drive.file` seulement) et lecture/écriture.
+  Toujours relire le fichier avant d'écrire, pour ne pas perdre un ajout fait sur un autre appareil.
+- `Partage.jsx` : accueil, sauvegarde, export et reprise d'une liste.
 
 ## Un livre dans data/livres.json
 

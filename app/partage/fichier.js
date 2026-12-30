@@ -1,0 +1,62 @@
+import { appliquerEtagere, nettoyerLivre } from "@/lib/bibliotheque";
+
+// Une bibliothèque tient dans un fichier JSON : { application, version, livres, etageres }.
+// Le même format sert dans Google Drive, dans le navigateur (essai) et au téléchargement.
+export const vide = () => ({ application: "mes-livres", version: 1, livres: [], etageres: [] });
+export const versTexte = (b) => JSON.stringify({ ...vide(), livres: b.livres, etageres: b.etageres }, null, 1);
+
+// Refuse un fichier illisible plutôt que de le prendre pour une bibliothèque vide,
+// qui serait ensuite enregistrée par-dessus.
+export function depuisTexte(texte) {
+  let b;
+  try { b = JSON.parse(texte); } catch {}
+  const bon = b?.application === "mes-livres" && Array.isArray(b.livres) && Array.isArray(b.etageres)
+    && b.livres.every((l) => l && typeof l.id === "string" && typeof l.titre === "string")
+    && b.etageres.every((e) => e && typeof e.id === "string" && typeof e.nom === "string");
+  if (!bon) throw new Error("Ce fichier n’est pas une bibliothèque lisible.");
+  if (b.version > 1) throw new Error("Cette bibliothèque vient d’une version plus récente : recharge la page.");
+  const texteVide = { auteurs: "", annee: "", editeur: "", isbn: "", couverture: "", etagere: "", notes: "", ajoute: "" };
+  return { livres: b.livres.map((l) => ({ ...texteVide, formats: [], lu: false, souhait: false, pal: 0, ...l })), etageres: b.etageres };
+}
+
+export function enregistrerDans(b, saisie) {
+  const livre = nettoyerLivre(saisie);
+  if (!saisie.id) {
+    const id = crypto.randomUUID();
+    b.livres.push({ id, ...livre, ajoute: new Date().toISOString() });
+    return { id };
+  }
+  const i = b.livres.findIndex((l) => l.id === saisie.id);
+  if (i < 0) throw new Error("Ce livre n’existe plus : il a été retiré sur un autre appareil.");
+  b.livres[i] = { ...b.livres[i], ...livre };
+  return { id: saisie.id };
+}
+
+export function retirerDe(b, id) {
+  b.livres = b.livres.filter((l) => l.id !== id);
+}
+
+export function etagereDans(b, op, id, nom) {
+  const r = appliquerEtagere(b.etageres, op, id, nom);
+  b.etageres = r.etageres;
+  return { id: r.id };
+}
+
+// Ajoute à `b` ce qu'il lui manque de `autre`, sans doublon. Renvoie le nombre de livres ajoutés.
+export function fusionnerDans(b, autre) {
+  const etagere = new Map([["", ""]]);
+  for (const e of autre.etageres) {
+    const meme = b.etageres.find((x) => x.id === e.id || x.nom.toLowerCase() === e.nom.toLowerCase());
+    if (!meme) b.etageres.push(e);
+    etagere.set(e.id, (meme || e).id);
+  }
+  const cle = (l) => `${l.titre}|${l.auteurs}`.toLowerCase();
+  const connus = new Set(b.livres.flatMap((l) => [l.id, cle(l)]));
+  let n = 0;
+  for (const l of autre.livres) {
+    if (connus.has(l.id) || connus.has(cle(l))) continue;
+    b.livres.push({ id: l.id, ...nettoyerLivre(l), etagere: etagere.get(l.etagere) || "", ajoute: l.ajoute });
+    n++;
+  }
+  return n;
+}

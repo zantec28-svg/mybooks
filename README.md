@@ -18,3 +18,17 @@ Variables d’environnement (Vercel → Settings → Environment Variables) :
 - `GITHUB_TOKEN` : jeton fine-grained limité à ce dépôt (Contents: Read and write), pour enregistrer.
 - `GOOGLE_BOOKS_KEY` : clé Google Books gratuite (console.cloud.google.com → activer « Books API » →
   Identifiants → Clé API). Fortement conseillée : sans elle, seul Open Library répond la plupart du temps.
+
+## Version partagée (`/partage`)
+
+Chacun y a sa propre bibliothèque, enregistrée dans son Google Drive. Pour activer la connexion :
+
+1. Sur console.cloud.google.com : créer un projet et activer « Google Drive API ».
+2. « Google Auth Platform » : remplir le nom de l'application, public « Externe », ajouter
+   l'autorisation `.../auth/drive.file` et les adresses des testeuses.
+3. « Clients » → « Application Web », avec l'adresse du site dans « Origines JavaScript autorisées ».
+4. Copier l'identifiant client dans la variable Vercel `GOOGLE_CLIENT_ID`, puis redéployer. Ce n'est pas un
+   secret ; le « code secret du client », lui, ne sert pas et ne doit être mis nulle part.
+
+Facultatif : `NEXT_PUBLIC_GOOGLE_BOOKS_KEY`, une clé Google Books **limitée à l'adresse du site** (elle est
+visible dans le navigateur). Sans elle, la recherche repose surtout sur Open Library.
