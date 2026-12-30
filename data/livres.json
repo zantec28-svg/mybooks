@@ -34,25 +34,6 @@
     "place": 1
   },
   {
-    "id": "6b95c1d0-7cd0-4c2f-a9f5-403b2b25590a",
-    "titre": "Conjuration Casanova",
-    "auteurs": "Eric Giacometti & Jacques Ravenne",
-    "annee": "2006",
-    "editeur": "",
-    "isbn": "9782266166706",
-    "couverture": "https://covers.openlibrary.org/b/id/15594431-L.jpg",
-    "formats": [
-      "livre"
-    ],
-    "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
-    "lu": true,
-    "souhait": false,
-    "pal": 0,
-    "notes": "",
-    "ajoute": "2026-12-30T15:18:38.517Z",
-    "place": 2
-  },
-  {
     "id": "e8fe79b1-3bce-4673-a7d0-5ecdce335e59",
     "titre": "Le frère de sang",
     "auteurs": "Éric Giacometti",
