@@ -13,5 +13,21 @@
     "lu": true,
     "notes": "",
     "ajoute": "2026-12-27T19:30:11.742Z"
+  },
+  {
+    "id": "25736be4-bad9-4504-8233-a1cea0587029",
+    "titre": "Le  journal d'Anne Frank",
+    "auteurs": "Anne Frank",
+    "annee": "1944",
+    "editeur": "Calmann-Lévy",
+    "isbn": "9782253001270",
+    "couverture": "https://covers.openlibrary.org/b/id/8584021-L.jpg",
+    "formats": [
+      "ebook"
+    ],
+    "etagere": "",
+    "lu": false,
+    "notes": "",
+    "ajoute": "2026-12-30T13:01:12.406Z"
   }
 ]
