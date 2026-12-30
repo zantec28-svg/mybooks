@@ -182,44 +182,62 @@ function lignes(c, texte, large) {
   for (const m of texte.split(" ")) { const e = (r.at(-1) + " " + m).trim(); if (c.measureText(e).width > large && r.at(-1)) r.push(m); else r[r.length - 1] = e; }
   return r;
 }
+// Livre sans couverture : la même reliure que `.reliure` en 2D (couleur, filet, titre, auteur)
 function dessineCouverture(c, l, x, y, w, h) {
-  const n = hasard(l.titre + l.auteurs), k = w / 256, cuir = CUIRS[n % CUIRS.length];
-  c.save(); c.translate(x, y); c.scale(k, h / 384);
-  c.fillStyle = cuir; c.fillRect(0, 0, 256, 384);
-  const g = c.createRadialGradient(128, 170, 20, 128, 190, 260); g.addColorStop(0, "rgba(255,230,180,.2)"); g.addColorStop(1, "rgba(0,0,0,.35)"); c.fillStyle = g; c.fillRect(0, 0, 256, 384);
-  c.strokeStyle = "#e0bd6e"; c.lineWidth = 3; c.strokeRect(13, 13, 230, 358); c.lineWidth = 1.2; c.strokeRect(20, 20, 216, 344);
-  c.textAlign = "center"; c.fillStyle = "#f6e6bf";
-  let t = 38; c.font = `${t}px ${polices.titres}`; let ls = lignes(c, l.titre, 200);
-  while ((ls.length > 4 || ls.some((s) => c.measureText(s).width > 204)) && t > 22) { t -= 2; c.font = `${t}px ${polices.titres}`; ls = lignes(c, l.titre, 200); }
-  ls.forEach((s, i) => c.fillText(s, 128, 66 + i * t * 1.05));
-  // Petit emblème doré
-  c.translate(128, 262); c.strokeStyle = "#e0bd6e"; c.fillStyle = "#e0bd6e"; c.lineWidth = 3;
-  const b = 5 + (n >> 4) % 6;
-  if (n % 3 === 0) { c.beginPath(); for (let i = 0; i < b * 2; i++) { const r = i % 2 ? 17 : 40, a = (i * Math.PI) / b; c.lineTo(Math.sin(a) * r, -Math.cos(a) * r); } c.closePath(); c.fill(); }
-  else if (n % 3 === 1) { c.beginPath(); c.arc(0, 0, 36, 0, 7); c.stroke(); for (let i = 0; i < b; i++) { c.rotate(6.283 / b); c.beginPath(); c.ellipse(0, -18, 7, 17, 0, 0, 7); c.stroke(); } }
-  else { c.beginPath(); c.arc(0, 0, 36, 0.6, 5.1); c.bezierCurveTo(-8, -26, -8, 26, 30, 21); c.fill(); }
-  c.restore(); c.save(); c.translate(x, y); c.scale(k, h / 384);
-  c.textAlign = "center"; c.fillStyle = "#f0dfb8"; c.font = "19px " + polices.texte; c.fillText(l.auteurs, 128, 346, 200); c.restore();
+  const k = w / 120, H = h / k;
+  c.save(); c.translate(x, y); c.scale(k, k);
+  c.fillStyle = CUIRS[hasard(l.titre) % 5]; c.fillRect(0, 0, 120, H);
+  c.strokeStyle = "rgba(233,201,143,.75)"; c.lineWidth = 1; c.strokeRect(4.5, 4.5, 111, H - 9);
+  c.textAlign = "center"; c.fillStyle = "#f7efe2";
+  const ecrire = (texte, gras, t, max) => {
+    const police = () => { c.font = `${gras ? "bold " : ""}${t}px ${polices.texte}`; return lignes(c, texte, 100); };
+    let ls = police();
+    while ((ls.length > max || ls.some((s) => c.measureText(s).width > 102)) && t > 7) { t -= 0.5; ls = police(); }
+    return { ls: ls.slice(0, max), t };
+  };
+  const haut = ecrire(l.titre, true, 14.5, 5); haut.ls.forEach((s, i) => c.fillText(s, 60, 44 + i * haut.t * 1.25));
+  const bas = ecrire(l.auteurs, false, 12.5, 3); bas.ls.forEach((s, i) => c.fillText(s, 60, H - 15 - (bas.ls.length - 1 - i) * bas.t * 1.25));
+  c.restore();
 }
 
 // Vraie couverture, passée par notre site (/couverture) car les autres sites interdisent
-// leurs images en 3D. En attendant, ou en cas d'échec : la reliure dessinée.
+// leurs images en 3D. Un échec est souvent passager : on réessaie, quatre images à la fois
+// au plus. La reliure dessinée ne reste que si tout a échoué.
 const images = new Map();
-function image(url) {
-  if (!images.has(url)) {
-    images.set(url, new Promise((ok) => {
-      const i = new Image();
-      i.onload = () => ok(i.naturalWidth > 5 ? i : null);
-      i.onerror = () => ok(null);
-      i.src = url.startsWith("data:") ? url : `/couverture?u=${encodeURIComponent(url)}`;
-    }));
+const patienter = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const file = [];
+let enCharge = 0;
+const place = () => new Promise((ok) => { if (enCharge < 4) { enCharge++; ok(); } else file.push(ok); });
+const libere = () => { const suivant = file.shift(); if (suivant) suivant(); else enCharge--; };
+const essai = (src) => new Promise((ok) => {
+  const i = new Image();
+  i.crossOrigin = "anonymous";
+  i.onload = () => ok(i.naturalWidth > 5 ? i : null);
+  i.onerror = () => ok(null);
+  i.src = src;
+});
+async function charger(url) {
+  if (url.startsWith("data:")) return essai(url);
+  const relais = `/couverture?u=${encodeURIComponent(url)}`;
+  for (const [pause, src] of [[0, relais], [1500, `${relais}&n=1`], [5000, `${relais}&n=2`], [0, url], [20000, `${relais}&n=3`]]) {
+    await patienter(pause);
+    if (fin.signal.aborted) return null;
+    await place();
+    const i = await essai(src).finally(libere);
+    if (i) return i;
   }
+  images.delete(url); // on retentera au prochain affichage
+  return null;
+}
+function image(url) {
+  if (!images.has(url)) images.set(url, charger(url));
   return images.get(url);
 }
 function dessineLivre(c, l, img, x, y, w, h) {
-  if (img) { // recadrée au centre
-    const r = Math.max(w / img.naturalWidth, h / img.naturalHeight), lw = w / r, lh = h / r;
-    c.drawImage(img, (img.naturalWidth - lw) / 2, (img.naturalHeight - lh) / 2, lw, lh, x, y, w, h);
+  if (img) { // entière, comme en 2D : à peine étirée ; recadrée seulement si ses proportions sont inhabituelles
+    const nw = img.naturalWidth, nh = img.naturalHeight, r = nw / nh / (w / h);
+    const lw = r > 1.15 ? nw * 1.15 / r : nw, lh = r < 0.85 ? nh * r / 0.85 : nh;
+    c.drawImage(img, (nw - lw) / 2, (nh - lh) / 2, lw, lh, x, y, w, h);
   } else dessineCouverture(c, l, x, y, w, h);
   if (l.lu) {
     const k = w / 200;

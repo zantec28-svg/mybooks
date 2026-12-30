@@ -2,7 +2,7 @@
 // l'image d'un site qui ne l'y autorise pas. Limité aux deux sources de couvertures.
 const SOURCE = /^https:\/\/(covers\.openlibrary\.org\/b\/|books\.google\.(com|fr)\/books\/)/;
 const POIDS_MAX = 3_000_000;
-const non = (status) => new Response(null, { status, headers: { "Cache-Control": "public, max-age=3600" } });
+const non = (status) => new Response(null, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function GET(request) {
   const u = new URL(request.url).searchParams.get("u") || "";
