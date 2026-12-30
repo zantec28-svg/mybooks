@@ -216,5 +216,23 @@
     "notes": "",
     "ajoute": "2026-12-30T15:27:02.224Z",
     "place": 6
+  },
+  {
+    "id": "8ed1210d-aa70-4bb1-96d9-fcee54d4f321",
+    "titre": "In nomine",
+    "auteurs": "Éric Giacometti, Jacques Ravenne",
+    "annee": "2010",
+    "editeur": "Pocket",
+    "isbn": "9782266198301",
+    "couverture": "",
+    "formats": [
+      "livre"
+    ],
+    "etagere": "e14bdb2f-45c3-498e-8c03-148b5d7a2d1e",
+    "lu": false,
+    "souhait": false,
+    "pal": 0,
+    "notes": "",
+    "ajoute": "2026-12-30T15:43:58.823Z"
   }
 ]
