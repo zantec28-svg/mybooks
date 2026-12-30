@@ -26,7 +26,7 @@ export function Degrades() {
 }
 
 // Bougies qui flottent sous le plafond étoilé : [gauche %, haut px, taille, retard s]
-const BOUGIES = [[3, 40, 1, 0], [9, 100, .75, 2], [15, 30, .85, 4], [22, 84, .65, 1], [75, 88, .7, 3], [82, 30, .9, 1.5], [88, 104, .75, 4.5], [94, 44, 1, 2.5]];
+const BOUGIES = [[3, 84, 1, 0], [9, 100, .75, 2], [15, 30, .85, 4], [22, 84, .65, 1], [75, 88, .7, 3], [82, 30, .9, 1.5], [88, 104, .75, 4.5], [94, 44, 1, 2.5]];
 export function BougiesFlottantes() {
   return (
     <div className="bougies" aria-hidden="true">
@@ -69,13 +69,10 @@ export function Fenetre() {
   );
 }
 
-// Tapis, pied et plateau, communs aux deux tables rondes.
+// Pied et plateau, communs aux deux tables rondes.
 const Gueridon = () => (
   <>
-    <ellipse cx="160" cy="300" rx="156" ry="28" fill="#571c22" />
-    <ellipse cx="160" cy="300" rx="146" ry="24" fill="none" stroke="#c9a24e" strokeWidth="2" />
-    <ellipse cx="160" cy="300" rx="128" ry="19" fill="none" stroke="#8f3a35" strokeWidth="5" strokeDasharray="9 6" />
-    <ellipse cx="160" cy="300" rx="80" ry="11" fill="#22090c" opacity=".6" />
+    <ellipse cx="160" cy="300" rx="80" ry="11" fill="#5a4a34" opacity=".45" />
     <path d="M146 204h28q-7 18 3 34 9 16-4 28 6 14 42 20 13 4 7 13-30 0-52-15h-20q-22 15-52 15-6-9 7-13 36-6 42-20-13-12-4-28 10-16 3-34z" fill="url(#bois)" />
     <path d="M22 176v14q0 28 138 28t138-28v-14z" fill="url(#bois)" />
     <path d="M22 184q4 25 138 25t138-25" fill="none" stroke="#c9a24e" strokeWidth="1.5" opacity=".7" />
@@ -83,6 +80,23 @@ const Gueridon = () => (
     <ellipse cx="160" cy="176" rx="120" ry="22" fill="none" stroke="#d09a5c" strokeWidth="1.5" opacity=".55" />
   </>
 );
+
+// Grand tapis blanc à poils longs, sous les deux tables.
+export function Tapis() {
+  return (
+    <svg className="tapis" viewBox="0 0 640 100" aria-hidden="true">
+      <defs>
+        <filter id="poils" x="-4%" y="-20%" width="108%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".16 .3" numOctaves="2" seed="4" result="b" /><feDisplacementMap in="SourceGraphic" in2="b" scale="11" /></filter>
+        <radialGradient id="laine"><stop offset="0" stopColor="#fffdf7" /><stop offset=".7" stopColor="#efe6d3" /><stop offset="1" stopColor="#cfc0a2" /></radialGradient>
+      </defs>
+      <g filter="url(#poils)">
+        <path d="M14 54Q0 74 26 88q40 12 82-2 50 10 104 4 54 8 108 2 60 6 112-2 52 8 102-2 50 12 84-2 20-14 4-34 14-24-8-40-38-12-84 0-54-8-106 0-52-8-104-2-60-6-110 2-54-8-100 0-46-12-84 0-24 16-12 42z" fill="#9f9074" transform="translate(0 5)" />
+        <path d="M14 54Q0 74 26 88q40 12 82-2 50 10 104 4 54 8 108 2 60 6 112-2 52 8 102-2 50 12 84-2 20-14 4-34 14-24-8-40-38-12-84 0-54-8-106 0-52-8-104-2-60-6-110 2-54-8-100 0-46-12-84 0-24 16-12 42z" fill="url(#laine)" />
+        <path d="M60 30q30 8 60 0M150 74q40 8 80-2M250 28q40 8 90 0M380 78q40 6 80-2M480 32q40 8 80 0M560 70q20 6 40-2M50 66q20 6 40 0M300 60q30 6 60 0" fill="none" stroke="#d8cab0" strokeWidth="4" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
 
 // Table ronde et sa liseuse. L'écran (x 122-198, y 26-136) est recouvert en CSS par
 // les miniatures des derniers ebooks : garder les deux d'accord (.ecran dans livres.css).

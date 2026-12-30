@@ -143,7 +143,8 @@ input::placeholder { color: var(--doux); opacity: .85; }
 }
 .vitrail { height: 100%; min-width: 0; max-width: 56%; filter: drop-shadow(0 0 28px rgb(120 160 230 / .35)); }
 .mur { flex: 0 1 330px; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: center; gap: 5%; }
-.tables { flex: none; width: 100%; display: flex; }
+.tables { position: relative; flex: none; width: 100%; display: flex; }
+.tapis { position: absolute; left: 0; bottom: -1.5%; width: 100%; overflow: visible; }
 .table { container-type: inline-size; position: relative; flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .table > svg { display: block; width: 100%; }
 .ecran { position: absolute; left: 38.1%; top: 7.9%; width: 23.8%; height: 33.3%; overflow: hidden; box-shadow: 0 0 34px 6px rgb(255 226 160 / .45); transition: box-shadow .2s; }
@@ -335,6 +336,6 @@ dialog.liseuse { --bg: #fbfaf6; --line: #b9b6ad; --muted: #56544e; --accent: #1f
   .en3d header p:first-of-type, .en3d header select { display: none; }
   .en3d .outils { gap: 8px; }
   .en3d .outils .outils { flex: 1 1 auto; }
-  .piece > .bougies svg:first-child { margin-top: 40px; }
+  .piece > .bougies svg:first-child { margin-top: -4px; }
   .commandes p { font-size: .95rem; }
 }

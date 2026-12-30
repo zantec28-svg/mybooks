@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { pileALire, sousLaPile, surLaPile } from "@/lib/bibliotheque";
-import { Bibelots, BougiesFlottantes, Degrades, Fenetre as FenetreGothique, TableDeLecture, TableRonde } from "./Decor";
+import { Bibelots, BougiesFlottantes, Degrades, Fenetre as FenetreGothique, TableDeLecture, TableRonde, Tapis } from "./Decor";
 import { charger, lireCodeBarres } from "./photo";
 import Salle3D from "./trois/Salle3D";
 
@@ -649,6 +649,7 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
                 </button>
               </div>
               <div className="tables">
+                <Tapis />
                 <button type="button" className="table" aria-label={`Ouvrir la liseuse : ${pluriel(ebooks.length, "ebook")}`} onClick={() => setOuvert({ mode: "liseuse" })}>
                   <TableRonde />
                   <span className="ecran">

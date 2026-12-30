@@ -74,13 +74,6 @@ const texPierre = toile(1024, 1024, (c, w, h) => {
     for (let k = 0; k < 60; k++) { c.fillStyle = `rgba(${alea() > 0.5 ? "0,0,0" : "255,235,210"},${entre(0.02, 0.09)})`; c.fillRect(x + entre(6, L - 26), j * r + entre(6, r - 14), entre(2, 22), entre(1, 7)); }
   }
 }, [3, 2]);
-const texTapis = toile(1024, 1024, (c, w) => {
-  const m = w / 2, rond = (r, f) => { c.beginPath(); c.arc(m, m, r, 0, 7); c.fillStyle = f; c.fill(); };
-  rond(m, "#c49a4a"); rond(m - 14, "#4d151b"); rond(m - 70, "#c49a4a"); rond(m - 78, "#6d2226"); rond(m - 190, "#c49a4a"); rond(m - 197, "#3a0f16");
-  c.translate(m, m);
-  for (let i = 0; i < 24; i++) { c.rotate(Math.PI / 12); c.fillStyle = i % 2 ? "#d3ad5c" : "#24506a"; c.beginPath(); c.moveTo(0, -425); c.lineTo(26, -375); c.lineTo(0, -330); c.lineTo(-26, -375); c.fill(); }
-  for (let i = 0; i < 8; i++) { c.rotate(Math.PI / 4); c.strokeStyle = "#d3ad5c"; c.lineWidth = 7; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(110, -90, 90, -230, 0, -290); c.bezierCurveTo(-90, -230, -110, -90, 0, 0); c.stroke(); }
-});
 const texHalo = toile(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,214,130,.9)"); g.addColorStop(0.25, "rgba(255,170,70,.35)"); g.addColorStop(1, "rgba(255,140,40,0)"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
 const texFlamme = toile(64, 128, (c) => { const g = c.createRadialGradient(32, 84, 2, 32, 74, 50); g.addColorStop(0, "#fffbe6"); g.addColorStop(0.45, "#ffd36b"); g.addColorStop(1, "#ff7a1a"); c.fillStyle = g; c.beginPath(); c.moveTo(32, 4); c.bezierCurveTo(44, 44, 56, 64, 54, 90); c.bezierCurveTo(52, 124, 12, 124, 10, 90); c.bezierCurveTo(8, 64, 20, 44, 32, 4); c.fill(); });
 
@@ -336,7 +329,6 @@ const TZ = 2.15, TY = 0.8;
 const texPlateau = toile(512, 512, (c, w, h) => { veines(c, w, h, "#855a37", "40,18,8", 260); c.strokeStyle = "#d6a65a"; c.lineWidth = 5; for (const r of [226, 214]) { c.beginPath(); c.arc(256, 256, r, 0, 7); c.stroke(); } c.save(); c.translate(256, 256); for (let i = 0; i < 16; i++) { c.rotate(Math.PI / 8); c.beginPath(); c.ellipse(0, -188, 7, 18, 0, 0, 7); c.stroke(); } c.restore(); });
 function gueridon() {
   const table = new THREE.Group(); scene.add(table);
-  const tapis = maille(table, new THREE.CircleGeometry(1.25, 64), std({ map: texTapis, roughness: 1 }), 0, 0.012, 0); tapis.rotation.x = -Math.PI / 2; tapis.castShadow = false;
   const p = maille(table, new THREE.CircleGeometry(0.76, 72), std({ map: texPlateau, roughness: 0.28 }), 0, TY + 0.001, 0); p.rotation.x = -Math.PI / 2;
   maille(table, tour([[0, TY - 0.09], [0.6, TY - 0.09], [0.68, TY - 0.06], [0.78, TY - 0.045], [0.79, TY - 0.015], [0.76, TY]], 72), M.bois);
   maille(table, tour([[0.2, TY - 0.09], [0.12, TY - 0.14], [0.06, 0.58], [0.13, 0.42], [0.14, 0.34], [0.07, 0.24], [0.11, 0.16], [0, 0.14]]), M.bois);
@@ -346,6 +338,34 @@ function gueridon() {
     maille(j, new THREE.SphereGeometry(0.055, 16, 12), M.laiton, 0.52, 0.05, 0).castShadow = false;
   }
   return table;
+}
+// Un seul grand tapis blanc à poils longs, sous les deux tables. Les poils sont une pile de
+// couches de plus en plus clairsemées ; `alphaMap` donne la longueur de chaque poil.
+const tapis = new THREE.Group(); scene.add(tapis);
+{
+  // Contour d'une peau de mouton couchée : demi-largeur 1, demi-profondeur 1 (voir taille())
+  const bord = [[-1, 0.1], [-0.93, 0.5], [-0.98, 0.84], [-0.78, 0.98], [-0.56, 0.78], [-0.28, 0.9], [0, 0.8], [0.28, 0.9], [0.54, 0.78], [0.78, 0.98], [0.98, 0.82], [0.9, 0.46], [1, 0.05], [0.9, -0.36], [0.99, -0.76], [0.76, -0.97], [0.52, -0.76], [0.26, -0.9], [0, -0.8], [-0.28, -0.92], [-0.55, -0.77], [-0.8, -0.96], [-0.97, -0.72], [-0.9, -0.34]];
+  const courbe = new THREE.CatmullRomCurve3(bord.map(([x, y]) => new THREE.Vector3(x, y, 0)), true);
+  const geo = new THREE.ShapeGeometry(new THREE.Shape(courbe.getPoints(220).map((p) => new THREE.Vector2(p.x, p.y))));
+  const poils = toile(512, 512, (c) => {
+    c.fillStyle = "#000"; c.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 15000; i++) {
+      const v = Math.round(255 * Math.sqrt(alea())), x = entre(0, 512), y = entre(0, 512), a = entre(0, 6.28);
+      c.strokeStyle = `rgb(${v},${v},${v})`; c.lineWidth = entre(1.5, 3); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 5, y + Math.sin(a) * 5); c.stroke();
+    }
+  }, [3.2, 2]);
+  poils.colorSpace = THREE.NoColorSpace;
+  const teinte = toile(512, 512, (c) => { // mèches légèrement crème
+    c.fillStyle = "#fffdf8"; c.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 170; i++) { const x = entre(0, 512), y = entre(0, 512), r = entre(14, 60), g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(205,184,150,${entre(0.08, 0.3)})`); g.addColorStop(1, "rgba(205,184,150,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  }, [0.5, 0.5]);
+  teinte.offset.set(0.5, 0.5);
+  const N = 14;
+  for (let i = 0; i < N; i++) {
+    const h = i / (N - 1), clair = 0.42 + 0.58 * h;
+    const couche = maille(tapis, geo, std({ map: teinte, color: new THREE.Color(clair, clair * 0.985, clair * 0.95), roughness: 1, alphaMap: i ? poils : null, alphaTest: i ? 0.12 + h * 0.78 : 0 }), 0, 0.006 + h * 0.05, 0);
+    couche.rotation.x = -Math.PI / 2; couche.scale.setScalar(1 - h * h * 0.012); couche.castShadow = false;
+  }
 }
 const tableLiseuse = gueridon(), tablePile = gueridon();
 function chandelier(table, x, z) {
@@ -496,6 +516,7 @@ function taille() {
   const x = haut ? e * 0.86 : THREE.MathUtils.clamp(r * 0.66, 0.78, 1.25);
   for (const [t, c] of [[tableLiseuse, -1], [tablePile, 1]]) { t.scale.setScalar(e); t.position.set(c * x, 0, TZ + (haut ? 0.15 : 0)); t.rotation.y = -c * (haut ? 0.12 : 0.2); }
   chevalet.position.set(0, 0, haut ? 0.7 : 1.05); chevalet.scale.setScalar(haut ? 0.82 : 0.86);
+  tapis.position.set(0, 0, haut ? 1.75 : 1.65); tapis.scale.set(x + e * 1.2, 1, haut ? 1.65 : 1.75);
   accueil.oeil.set(0, haut ? 1.95 : 1.8, haut ? 5.3 : 4.9); accueil.cible.set(0, haut ? 1.02 : 1.27, 0);
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   for (const v of vues) v.oeil.copy(v.cible).addScaledVector(v.n, Math.max((v.H + 0.75) / 2 / tan, 1.36 / tan / r) + PB / 2);
