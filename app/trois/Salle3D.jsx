@@ -2,6 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 
+const PANNES = {
+  page: "La 3D n’a pas pu se charger. Recharge la page, puis réessaie.",
+  bloquee: "Ton navigateur refuse d’ouvrir la 3D pour l’instant. Ferme-le complètement puis rouvre-le ; sur ordinateur, vérifie aussi que l’accélération matérielle est activée.",
+  ancien: "Ton navigateur est trop ancien pour la 3D : mets-le à jour ou essaies-en un autre.",
+  coupee: "Ton appareil a coupé la 3D, sans doute par manque de mémoire. Ferme d’autres onglets, puis réessaie.",
+};
+
 // La salle en 3D, à la place des étagères de la version 2D. Mêmes livres, mêmes fenêtres.
 // three.js n'est chargé qu'ici, donc seulement si on choisit la 3D.
 export default function Salle3D({ rayons, ebooks, pile, souhaits, canEdit, occupee, surClic, surVue, surPanne }) {
@@ -16,13 +23,14 @@ export default function Salle3D({ rayons, ebooks, pile, souhaits, canEdit, occup
 
   useEffect(() => {
     let quitte = false;
-    import("./salle")
+    import("./salle").catch(() => { throw Object.assign(new Error("chargement"), { cause3d: "page" }); })
       .then(({ creerSalle }) => quitte ? null : creerSalle(cadre.current, {
         surClic: (c) => suite.current.surClic(c),
         surVue: (v) => { setVue(v); if (!v.accueil) setAide(false); suite.current.surVue(v); },
+        surPanne: (cause) => { if (!quitte) suite.current.surPanne(PANNES[cause]); },
       }))
       .then((s) => { if (quitte) s?.detruire(); else { salle.current = s; setPrete(true); } })
-      .catch(() => { if (!quitte) suite.current.surPanne(); });
+      .catch((e) => { if (!quitte) suite.current.surPanne(PANNES[e?.cause3d] || `La 3D s’est arrêtée sur une erreur (${String(e?.message || e).slice(0, 120)}).`); });
     return () => { quitte = true; salle.current?.detruire(); salle.current = null; };
   }, []);
 

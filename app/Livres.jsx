@@ -707,7 +707,7 @@ export default function Livres({ data, etageres, setData, setEtageres, canEdit, 
       {vue === "3d" ? (
         <Salle3D rayons={rayons.map(({ e, livres }) => ({ ...e, livres }))} ebooks={[...ebooks].sort(TRIS.ajout[1])} pile={pile} souhaits={souhaits}
           canEdit={canEdit} occupee={Boolean(ouvert)} surClic={clic3d} surVue={(v) => setRecul(v.accueil)}
-          surPanne={() => { setVue("2d"); setMsg("La 3D n’est pas disponible sur cet appareil."); }} />
+          surPanne={(raison) => { setVue("2d"); setMsg(raison); }} />
       ) : (
         <>
           <main className="salle">
