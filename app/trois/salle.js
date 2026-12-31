@@ -9,7 +9,18 @@ export const PAR_RANGEE = 7;
 const MEUBLES_MAX = 8;
 const RANGEES_MAX = 6;
 
-export async function creerSalle(cadre, { surClic, surVue }) {
+// Ouvre la 3D ; si l'appareil refuse, réessaie avec des réglages plus légers. L'erreur porte
+// une `cause3d` que Salle3D traduit en conseil.
+function ouvrirRendu() {
+  for (const reglages of [{ antialias: true }, { antialias: false }, { antialias: false, powerPreference: "low-power", precision: "mediump" }]) {
+    try { return new THREE.WebGLRenderer(reglages); } catch { /* réglage suivant */ }
+  }
+  let ancien = false;
+  try { ancien = !window.WebGL2RenderingContext; } catch { /* inconnu */ }
+  throw Object.assign(new Error("WebGL refusé"), { cause3d: ancien ? "ancien" : "bloquee" });
+}
+
+export async function creerSalle(cadre, { surClic, surVue, surPanne }) {
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const css = getComputedStyle(document.documentElement);
 const polices = { titres: css.getPropertyValue("--titres").trim() || "serif", texte: css.getPropertyValue("--texte").trim() || "sans-serif" };
@@ -19,7 +30,7 @@ let graine = 7; // hasard toujours identique : le décor ne change pas d'une vis
 const alea = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
 const entre = (a, b) => a + alea() * (b - a);
 
-const rendu = new THREE.WebGLRenderer({ antialias: true }); // lève une erreur sans WebGL
+const rendu = ouvrirRendu();
 rendu.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 rendu.shadowMap.enabled = true;
 rendu.shadowMap.type = THREE.PCFShadowMap;
@@ -559,6 +570,10 @@ function viser(e) {
 }
 let prise = null, survole = null, choisi = null;
 const fin = new AbortController(), ecoute = { signal: fin.signal };
+// L'appareil peut couper la 3D en route (mémoire, mise en veille). Il la rend souvent aussitôt.
+let coupure = 0;
+el.addEventListener("webglcontextlost", (e) => { e.preventDefault(); clearTimeout(coupure); coupure = setTimeout(() => { if (!fin.signal.aborted) surPanne("coupee"); }, 4000); }, ecoute);
+el.addEventListener("webglcontextrestored", () => { clearTimeout(coupure); rendu.shadowMap.needsUpdate = true; reveiller(); }, ecoute);
 el.addEventListener("pointerdown", (e) => { prise = { x: e.clientX, y: e.clientY, t: tourne, bouge: false }; el.setPointerCapture(e.pointerId); }, ecoute);
 el.addEventListener("pointermove", (e) => {
   souris.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
@@ -646,7 +661,7 @@ return {
     reveiller();
   },
   detruire() {
-    fin.abort(); surveille.disconnect(); clearTimeout(attente); cancelAnimationFrame(boucle); boucle = -1;
+    fin.abort(); clearTimeout(coupure); surveille.disconnect(); clearTimeout(attente); cancelAnimationFrame(boucle); boucle = -1;
     scene.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose(); } });
     rendu.dispose(); rendu.forceContextLoss(); el.remove();
   },
